@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { FormEvent, useCallback, useEffect, useRef, useState } from "react";
-import { CONSULTATIONS, ROLES, daysLeft, getConsultation, paraRef, shortDate } from "@/lib/data";
+import { CONSULTATIONS, daysLeft, getConsultation, paraRef, shortDate } from "@/lib/data";
 import {
   Briefing,
   Chip,
@@ -162,110 +162,105 @@ export function AskSada() {
       <div className={`hero ${active ? "hero--briefing" : ""}`}>
         <svg className="hero__ripple" viewBox="-500 -500 1000 1000" aria-hidden="true" preserveAspectRatio="xMidYMid slice">
           {[110, 190, 270, 350, 430].map((r, i) => (
-            <circle key={r} r={r} fill="none" stroke="#3B35D6" strokeOpacity={0.09 - i * 0.014} strokeWidth="1" />
+            <circle key={r} r={r} fill="none" stroke="#1D5BD8" strokeOpacity={0.09 - i * 0.014} strokeWidth="1" />
           ))}
         </svg>
 
         {!active && (
-          <div className="wrap hero__inner">
-            <p className="hero__status">
-              <span className="live-dot" /> {open.length} consultations are open, {closingCount} close this week
-            </p>
-            <h1 className="display">See what&rsquo;s being decided. Have your say.</h1>
-            <p className="hero__lede">
-              Government proposals in plain language. Find the ones that affect you and respond before they close.
-            </p>
-
-            <div className="search">
-              <div className="search__modes" role="tablist" aria-label="Search mode">
-                <button role="tab" aria-selected={mode === "ask"} className={mode === "ask" ? "is-on" : ""} onClick={() => setMode("ask")}>
-                  <EchoGlyph size={14} /> Ask Sada
-                </button>
-                <button role="tab" aria-selected={mode === "search"} className={mode === "search" ? "is-on" : ""} onClick={() => setMode("search")}>
-                  <Icon name="search" size={14} stroke={2.2} /> Keyword search
-                </button>
-              </div>
-              {mode === "ask" ? (
-                <form className={`search__bar ${focused ? "is-focus" : ""}`} onSubmit={submit} role="search">
-                  <label htmlFor="ask-input" className="sr-only">
-                    Ask Sada a question in your own words
-                  </label>
-                  <input
-                    id="ask-input"
-                    value={q}
-                    onChange={(e) => setQ(e.target.value)}
-                    onFocus={() => setFocused(true)}
-                    onBlur={() => setTimeout(() => setFocused(false), 150)}
-                    placeholder="Describe your situation, for example: I run a small café"
-                    autoComplete="off"
-                  />
-                  <button className="btn btn--primary composer__go" type="submit" disabled={!q.trim()}>
-                    Ask
-                  </button>
-                </form>
-              ) : (
-                <form className="search__bar" onSubmit={keywordSearch} role="search">
-                  <label htmlFor="kw-input" className="sr-only">
-                    Search consultations by keyword
-                  </label>
-                  <input
-                    id="kw-input"
-                    value={kw}
-                    onChange={(e) => setKw(e.target.value)}
-                    placeholder="Keyword or reference, for example: licence, bus, SC-2048"
-                    autoComplete="off"
-                  />
-                  <button className="btn btn--primary composer__go" type="submit">
-                    Search
-                  </button>
-                </form>
-              )}
-              <p className="search__note">
-                {mode === "ask"
-                  ? "Sada's assistant only reads published consultations. Every answer links to the official source."
-                  : "Searches titles, summaries and reference numbers."}
+          <div className="wrap hero__grid">
+            <div className="hero__copy">
+              <p className="hero__status">
+                <span className="live-dot" /> {open.length} consultations open, {closingCount} close this week
               </p>
+              <h1 className="display">See what&rsquo;s being decided. Have your say.</h1>
+              <p className="hero__lede">
+                Sada is the national platform for public consultation. Read government proposals in plain language, find
+                the ones that affect you, and respond before they close.
+              </p>
+
+              <div className="search">
+                <div className="search__modes" role="tablist" aria-label="Search mode">
+                  <button role="tab" aria-selected={mode === "ask"} className={mode === "ask" ? "is-on" : ""} onClick={() => setMode("ask")}>
+                    <EchoGlyph size={14} /> Ask Sada
+                  </button>
+                  <button role="tab" aria-selected={mode === "search"} className={mode === "search" ? "is-on" : ""} onClick={() => setMode("search")}>
+                    <Icon name="search" size={14} stroke={2.2} /> Keyword search
+                  </button>
+                </div>
+                {mode === "ask" ? (
+                  <form className="search__bar" onSubmit={submit} role="search">
+                    <label htmlFor="ask-input" className="sr-only">
+                      Ask Sada a question in your own words
+                    </label>
+                    <input
+                      id="ask-input"
+                      value={q}
+                      onChange={(e) => setQ(e.target.value)}
+                      onFocus={() => setFocused(true)}
+                      onBlur={() => setTimeout(() => setFocused(false), 150)}
+                      placeholder="Describe your situation, e.g. I run a small café"
+                      autoComplete="off"
+                    />
+                    <button className="btn btn--primary composer__go" type="submit" disabled={!q.trim()}>
+                      Ask
+                    </button>
+                  </form>
+                ) : (
+                  <form className="search__bar" onSubmit={keywordSearch} role="search">
+                    <label htmlFor="kw-input" className="sr-only">
+                      Search consultations by keyword
+                    </label>
+                    <input
+                      id="kw-input"
+                      value={kw}
+                      onChange={(e) => setKw(e.target.value)}
+                      placeholder="Keyword or reference, e.g. licence, bus, SC-2048"
+                      autoComplete="off"
+                    />
+                    <button className="btn btn--primary composer__go" type="submit">
+                      Search
+                    </button>
+                  </form>
+                )}
+                {mode === "ask" ? (
+                  <div className="prompts" aria-label="Example questions">
+                    <span className="prompts__lead">Try:</span>
+                    {EXAMPLES.slice(0, 3).map((ex) => (
+                      <button key={ex} type="button" className="prompt" onClick={() => submit(undefined, ex)}>
+                        {ex}
+                      </button>
+                    ))}
+                  </div>
+                ) : (
+                  <p className="search__note">Searches titles, summaries and reference numbers.</p>
+                )}
+              </div>
+
+              <div className="hero__ctas">
+                <Link href="/consultations/" className="btn btn--dark btn--lg">
+                  Browse consultations
+                </Link>
+                <Link href="/how-it-works/" className="btn btn--ghost btn--lg">
+                  How it works
+                </Link>
+              </div>
             </div>
 
-            {mode === "ask" && (
-              <div className="prompts" aria-label="Example questions">
-                {EXAMPLES.map((ex) => (
-                  <button key={ex} type="button" className="prompt" onClick={() => submit(undefined, ex)}>
-                    {ex}
-                  </button>
-                ))}
-              </div>
-            )}
-
-            <nav className="roles" aria-label="Browse by who you are">
-              <span className="roles__lead">Or start with who you are</span>
-              {ROLES.slice(0, 6).map((r) => (
-                <Link key={r.id} href={`/consultations/?role=${r.id}`} className="roles__link">
-                  {r.label}
-                </Link>
-              ))}
-            </nav>
-          </div>
-        )}
-
-        {!active && (
-          <div className="wrap">
-            <div className="preview" aria-label="Example of a Sada answer">
-              <div className="preview__bar">
-                <span className="preview__q">
-                  <EchoGlyph size={14} /> &ldquo;{EXAMPLES[0]}&rdquo;
-                </span>
-                <span className="preview__tag">Example answer</span>
-              </div>
-              <div className="preview__body">
-                <p className="preview__title">3 consultations may affect your café</p>
-                <div className="preview__item">
-                  <div className="preview__head">
-                    <span className="rel rel--high">Likely affects you</span>
-                    <span className="preview__src">Ministry of Commerce, SC-2048</span>
-                  </div>
-                  <p className="preview__name">{demo.title}</p>
-                  <div className="preview__layers">
+            <div className="hero__visual">
+              <div className="preview" aria-label="Example of a Sada answer">
+                <div className="preview__bar">
+                  <span className="preview__q">
+                    <EchoGlyph size={14} /> &ldquo;{EXAMPLES[0]}&rdquo;
+                  </span>
+                </div>
+                <div className="preview__body">
+                  <p className="preview__title">3 consultations may affect your café</p>
+                  <div className="preview__item">
+                    <div className="preview__head">
+                      <span className="rel rel--high">Likely affects you</span>
+                      <span className="preview__src">Ministry of Commerce, SC-2048</span>
+                    </div>
+                    <p className="preview__name">{demo.title}</p>
                     <p className="preview__official">
                       <span>From the proposal</span>
                       {paraRef(demo, "1.1")}
@@ -275,19 +270,28 @@ export function AskSada() {
                       If your café has fewer than 20 staff, you&rsquo;d renew every 3 years, after a new online check.
                     </p>
                   </div>
+                  <div className="preview__rest">
+                    <span>
+                      Food Safety Standards Update <em>Likely</em>
+                    </span>
+                    <span>
+                      Digital Payments Regulation <em>Possible</em>
+                    </span>
+                  </div>
                 </div>
-                <div className="preview__rest">
-                  <span>Food Safety Standards Update</span>
-                  <span>Digital Payments Regulation</span>
-                </div>
+                <button className="preview__cta" onClick={() => submit(undefined, EXAMPLES[0])}>
+                  Try this example
+                </button>
               </div>
-              <button className="preview__cta" onClick={() => submit(undefined, EXAMPLES[0])}>
-                Try this example
-              </button>
+              <span className="float-chip float-chip--a">
+                <Icon name="check" size={14} stroke={2.6} /> Every answer links to its source
+              </span>
+              <span className="float-chip float-chip--b">
+                <Icon name="clock" size={14} stroke={2.2} /> 12 days left to respond
+              </span>
             </div>
           </div>
         )}
-
         {active && (
           <div className="wrap briefing">
             <div className="briefing__top">
