@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { FormEvent, useCallback, useEffect, useRef, useState } from "react";
-import { CONSULTATIONS, daysLeft, getConsultation, paraRef, shortDate } from "@/lib/data";
+import { CONSULTATIONS, ROLES, daysLeft, getConsultation, paraRef, shortDate } from "@/lib/data";
 import {
   Briefing,
   Chip,
@@ -15,7 +15,8 @@ import {
   runBriefing,
 } from "@/lib/sada";
 import { loadBriefing, saveBriefing } from "@/lib/store";
-import { EchoGlyph, EchoTrail } from "./Echo";
+import { EchoGlyph } from "./Echo";
+import { Icon } from "./Icons";
 import { SourcePanel } from "./SourcePanel";
 
 const EXAMPLES = [
@@ -149,6 +150,7 @@ export function AskSada() {
   const subject = briefing?.subject ?? "you";
 
   const closingCount = open.filter((c) => daysLeft(c.closes) <= 7).length;
+  const demo = getConsultation("SC-2048")!;
 
   function keywordSearch(e: FormEvent) {
     e.preventDefault();
@@ -158,276 +160,255 @@ export function AskSada() {
   return (
     <section ref={regionRef} className="hero-zone" id="ask" aria-label="Find consultations">
       <div className={`hero ${active ? "hero--briefing" : ""}`}>
-        <div className="hero__pattern" aria-hidden="true" />
-        <div className="wrap hero__grid">
-          {/* ---------------- LEFT ---------------- */}
-          <div className="hero__main">
-            {!active && (
-              <>
-                <p className="hero__kicker">
-                  <span className="live-dot" /> {open.length} consultations open · {closingCount} close this week
-                </p>
-                <h1 className="display">See what&rsquo;s being decided. Have your say.</h1>
-                <p className="hero__lede">
-                  Read government proposals in plain language, find the ones that affect you, and respond before they close.
-                </p>
+        <svg className="hero__ripple" viewBox="-500 -500 1000 1000" aria-hidden="true" preserveAspectRatio="xMidYMid slice">
+          {[110, 190, 270, 350, 430].map((r, i) => (
+            <circle key={r} r={r} fill="none" stroke="#3B35D6" strokeOpacity={0.09 - i * 0.014} strokeWidth="1" />
+          ))}
+        </svg>
 
-                <div className="finder">
-                  <div className="finder__tabs" role="tablist" aria-label="How do you want to find consultations?">
-                    <button
-                      role="tab"
-                      aria-selected={mode === "ask"}
-                      className={`finder__tab ${mode === "ask" ? "is-on" : ""}`}
-                      onClick={() => setMode("ask")}
-                    >
-                      <EchoGlyph size={15} /> Ask Sada
-                    </button>
-                    <button
-                      role="tab"
-                      aria-selected={mode === "search"}
-                      className={`finder__tab ${mode === "search" ? "is-on" : ""}`}
-                      onClick={() => setMode("search")}
-                    >
-                      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" aria-hidden="true">
-                        <circle cx="11" cy="11" r="7" />
-                        <path d="m20 20-3.5-3.5" />
-                      </svg>
-                      Search by keyword
-                    </button>
-                  </div>
+        {!active && (
+          <div className="wrap hero__inner">
+            <p className="hero__status">
+              <span className="live-dot" /> {open.length} consultations are open, {closingCount} close this week
+            </p>
+            <h1 className="display">See what&rsquo;s being decided. Have your say.</h1>
+            <p className="hero__lede">
+              Government proposals in plain language. Find the ones that affect you and respond before they close.
+            </p>
 
-                  {mode === "ask" ? (
-                    <form className={`composer ${focused ? "composer--focus" : ""}`} onSubmit={submit} role="search">
-                      <label htmlFor="ask-input" className="sr-only">
-                        Ask Sada a question in your own words
-                      </label>
-                      <div className="composer__row">
-                        <input
-                          id="ask-input"
-                          value={q}
-                          onChange={(e) => setQ(e.target.value)}
-                          onFocus={() => setFocused(true)}
-                          onBlur={() => setTimeout(() => setFocused(false), 150)}
-                          placeholder="Describe your situation, e.g. Is anything being decided that affects my café?"
-                          autoComplete="off"
-                        />
-                        <button className="btn btn--gold composer__go" type="submit" disabled={!q.trim()}>
-                          Ask
-                        </button>
-                      </div>
-                      <p className="composer__note">
-                        Sada&rsquo;s assistant reads only published consultations. Answers can be wrong; each one links to its
-                        official source.
-                      </p>
-                    </form>
-                  ) : (
-                    <form className="composer" onSubmit={keywordSearch} role="search">
-                      <label htmlFor="kw-input" className="sr-only">
-                        Search consultations by keyword
-                      </label>
-                      <div className="composer__row">
-                        <input
-                          id="kw-input"
-                          value={kw}
-                          onChange={(e) => setKw(e.target.value)}
-                          placeholder="Keyword or reference, e.g. licence, bus, SC-2048"
-                          autoComplete="off"
-                        />
-                        <button className="btn btn--gold composer__go" type="submit">
-                          Search
-                        </button>
-                      </div>
-                      <p className="composer__note">Searches titles, summaries and reference numbers. No AI involved.</p>
-                    </form>
-                  )}
-                  {mode === "ask" && (
-                    <div className="prompts" aria-label="Example questions">
-                      <span className="prompts__lead">Examples:</span>
-                      {EXAMPLES.map((ex) => (
-                        <button key={ex} type="button" className="prompt" onClick={() => submit(undefined, ex)}>
-                          {ex}
-                        </button>
-                      ))}
-                    </div>
-                  )}
-                </div>
-              </>
+            <div className="search">
+              <div className="search__modes" role="tablist" aria-label="Search mode">
+                <button role="tab" aria-selected={mode === "ask"} className={mode === "ask" ? "is-on" : ""} onClick={() => setMode("ask")}>
+                  <EchoGlyph size={14} /> Ask Sada
+                </button>
+                <button role="tab" aria-selected={mode === "search"} className={mode === "search" ? "is-on" : ""} onClick={() => setMode("search")}>
+                  <Icon name="search" size={14} stroke={2.2} /> Keyword search
+                </button>
+              </div>
+              {mode === "ask" ? (
+                <form className={`search__bar ${focused ? "is-focus" : ""}`} onSubmit={submit} role="search">
+                  <label htmlFor="ask-input" className="sr-only">
+                    Ask Sada a question in your own words
+                  </label>
+                  <input
+                    id="ask-input"
+                    value={q}
+                    onChange={(e) => setQ(e.target.value)}
+                    onFocus={() => setFocused(true)}
+                    onBlur={() => setTimeout(() => setFocused(false), 150)}
+                    placeholder="Describe your situation, for example: I run a small café"
+                    autoComplete="off"
+                  />
+                  <button className="btn btn--primary composer__go" type="submit" disabled={!q.trim()}>
+                    Ask
+                  </button>
+                </form>
+              ) : (
+                <form className="search__bar" onSubmit={keywordSearch} role="search">
+                  <label htmlFor="kw-input" className="sr-only">
+                    Search consultations by keyword
+                  </label>
+                  <input
+                    id="kw-input"
+                    value={kw}
+                    onChange={(e) => setKw(e.target.value)}
+                    placeholder="Keyword or reference, for example: licence, bus, SC-2048"
+                    autoComplete="off"
+                  />
+                  <button className="btn btn--primary composer__go" type="submit">
+                    Search
+                  </button>
+                </form>
+              )}
+              <p className="search__note">
+                {mode === "ask"
+                  ? "Sada's assistant only reads published consultations. Every answer links to the official source."
+                  : "Searches titles, summaries and reference numbers."}
+              </p>
+            </div>
+
+            {mode === "ask" && (
+              <div className="prompts" aria-label="Example questions">
+                {EXAMPLES.map((ex) => (
+                  <button key={ex} type="button" className="prompt" onClick={() => submit(undefined, ex)}>
+                    {ex}
+                  </button>
+                ))}
+              </div>
             )}
 
-            {active && (
-              <div className="briefing">
-                <div className="briefing__top">
-                  <span className="hero__kicker">
-                    <EchoGlyph size={14} /> Sada briefing
-                  </span>
-                  <button className="btn btn--outline-light btn--sm" onClick={close}>
-                    Close briefing
+            <nav className="roles" aria-label="Browse by who you are">
+              <span className="roles__lead">Or start with who you are</span>
+              {ROLES.slice(0, 6).map((r) => (
+                <Link key={r.id} href={`/consultations/?role=${r.id}`} className="roles__link">
+                  {r.label}
+                </Link>
+              ))}
+            </nav>
+          </div>
+        )}
+
+        {!active && (
+          <div className="wrap">
+            <div className="preview" aria-label="Example of a Sada answer">
+              <div className="preview__bar">
+                <span className="preview__q">
+                  <EchoGlyph size={14} /> &ldquo;{EXAMPLES[0]}&rdquo;
+                </span>
+                <span className="preview__tag">Example answer</span>
+              </div>
+              <div className="preview__body">
+                <p className="preview__title">3 consultations may affect your café</p>
+                <div className="preview__item">
+                  <div className="preview__head">
+                    <span className="rel rel--high">Likely affects you</span>
+                    <span className="preview__src">Ministry of Commerce, SC-2048</span>
+                  </div>
+                  <p className="preview__name">{demo.title}</p>
+                  <div className="preview__layers">
+                    <p className="preview__official">
+                      <span>From the proposal</span>
+                      {paraRef(demo, "1.1")}
+                    </p>
+                    <p className="preview__reading">
+                      <span>Sada&rsquo;s reading</span>
+                      If your café has fewer than 20 staff, you&rsquo;d renew every 3 years, after a new online check.
+                    </p>
+                  </div>
+                </div>
+                <div className="preview__rest">
+                  <span>Food Safety Standards Update</span>
+                  <span>Digital Payments Regulation</span>
+                </div>
+              </div>
+              <button className="preview__cta" onClick={() => submit(undefined, EXAMPLES[0])}>
+                Try this example
+              </button>
+            </div>
+          </div>
+        )}
+
+        {active && (
+          <div className="wrap briefing">
+            <div className="briefing__top">
+              <span className="briefing__label">
+                <EchoGlyph size={15} /> Sada briefing
+              </span>
+              <button className="btn btn--ghost btn--sm" onClick={close}>
+                <Icon name="close" size={14} stroke={2.2} /> Close
+              </button>
+            </div>
+            <h1 className="briefing__q" tabIndex={-1}>
+              {query}
+            </h1>
+
+            <div className="context">
+              <span className="context__label">Sada understood:</span>
+              {chips.map((c) => (
+                <span key={c.id} className="chip chip--context">
+                  {c.label}
+                  <button aria-label={`Remove ${c.label}`} onClick={() => removeChip(c.id)}>
+                    <Icon name="close" size={12} stroke={2.4} />
+                  </button>
+                </span>
+              ))}
+              <span className="chip chip--static">Any region</span>
+              {details.map((d) => (
+                <span key={d} className="chip chip--context">
+                  {DETAILS.find((x) => x.id === d)!.label}
+                  <button aria-label="Remove detail" onClick={() => toggleDetail(d)}>
+                    <Icon name="close" size={12} stroke={2.4} />
+                  </button>
+                </span>
+              ))}
+              <div className="add-detail">
+                <button className="chip chip--add" aria-expanded={showDetails} onClick={() => setShowDetails((v) => !v)}>
+                  + Add detail
+                </button>
+                {showDetails && (
+                  <div className="popover" role="menu">
+                    <p className="popover__title">About your business</p>
+                    {DETAILS.map((d) => (
+                      <label key={d.id} className="check">
+                        <input type="checkbox" checked={details.includes(d.id)} onChange={() => toggleDetail(d.id)} />
+                        {d.label}
+                      </label>
+                    ))}
+                    <p className="popover__title">Also me</p>
+                    {(["parent", "driver", "renter", "transport"] as Persona[]).map((p) => (
+                      <button key={p} className="popover__item" onClick={() => addPersona(p)}>
+                        + {PERSONA_LABEL[p]}
+                      </button>
+                    ))}
+                  </div>
+                )}
+              </div>
+            </div>
+            <p className="context__note">Used for this search only and never saved. Remove anything that&rsquo;s wrong.</p>
+
+            {phase === "searching" && briefing && (
+              <div className="progress" aria-live="polite">
+                <div className="progress__head">
+                  <h2 className="progress__title">Checking what&rsquo;s being decided</h2>
+                  <button className="link-btn" onClick={stop}>
+                    Stop
                   </button>
                 </div>
-                <h1 className="briefing__q" tabIndex={-1}>
-                  &ldquo;{query}&rdquo;
-                </h1>
-
-                <div className="context">
-                  <p className="context__label">How Sada understood your question</p>
-                  <div className="context__chips">
-                    {chips.map((c) => (
-                      <span key={c.id} className="chip chip--context">
-                        {c.label}
-                        <button aria-label={`Remove ${c.label}`} onClick={() => removeChip(c.id)}>
-                          ✕
-                        </button>
-                      </span>
-                    ))}
-                    <span className="chip chip--static">Any region</span>
-                    {details.map((d) => (
-                      <span key={d} className="chip chip--context">
-                        {DETAILS.find((x) => x.id === d)!.label}
-                        <button aria-label="Remove detail" onClick={() => toggleDetail(d)}>
-                          ✕
-                        </button>
-                      </span>
-                    ))}
-                    <div className="add-detail">
-                      <button className="chip chip--add" aria-expanded={showDetails} onClick={() => setShowDetails((v) => !v)}>
-                        + Add detail
-                      </button>
-                      {showDetails && (
-                        <div className="popover" role="menu">
-                          <p className="popover__title">About your business</p>
-                          {DETAILS.map((d) => (
-                            <label key={d.id} className="check">
-                              <input type="checkbox" checked={details.includes(d.id)} onChange={() => toggleDetail(d.id)} />
-                              {d.label}
-                            </label>
-                          ))}
-                          <p className="popover__title">Also me</p>
-                          {(["parent", "driver", "renter", "transport"] as Persona[]).map((p) => (
-                            <button key={p} className="popover__item" onClick={() => addPersona(p)}>
-                              + {PERSONA_LABEL[p]}
-                            </button>
-                          ))}
-                        </div>
-                      )}
-                    </div>
-                  </div>
-                  <p className="context__note">Used for this search only and not saved. Remove anything that&rsquo;s wrong.</p>
+                <div className="progress__bar">
+                  <span style={{ width: `${(stepDone / 4) * 100}%` }} />
                 </div>
-
-                {phase === "searching" && briefing && (
-                  <div className="progress" aria-live="polite">
-                    <div className="progress__head">
-                      <h2 className="progress__title">Checking what&rsquo;s being decided</h2>
-                      <button className="link-light" onClick={stop}>
-                        Stop
-                      </button>
-                    </div>
-                    <div className="progress__bar">
-                      <span style={{ width: `${(stepDone / 4) * 100}%` }} />
-                    </div>
-                    <ol>
-                      {briefing.steps.map((s, i) => (
-                        <li
-                          key={s}
-                          className={i < stepDone ? "pstep pstep--done" : i === stepDone ? "pstep pstep--active" : "pstep"}
-                        >
-                          <span className="pstep__mark" aria-hidden="true">
-                            {i < stepDone ? "✓" : ""}
-                          </span>
-                          {s}
-                        </li>
-                      ))}
-                    </ol>
-                  </div>
-                )}
-
-                {phase === "results" && briefing && (
-                  <p className="done-line">
-                    <span className="done-line__tick">✓</span> Checked {briefing.openCount} open consultations and{" "}
-                    {briefing.updatesChecked} government updates on {shortDate("2026-12-01")}
-                  </p>
-                )}
-              </div>
-            )}
-          </div>
-
-          {/* ---------------- RIGHT ---------------- */}
-          <aside className="hero__side">
-            {!active && (
-              <div className="side-card">
-                <div className="side-card__head">
-                  <h2 className="side-card__title">Closing this week</h2>
-                  <Link href="/consultations/?closing=1" className="link-strong small">
-                    View all
-                  </Link>
-                </div>
-                <ul className="mini-list">
-                  {closingSoon.map((c) => (
-                    <li key={c.id}>
-                      <Link href={`/consultations/${c.id}/`}>
-                        <span className="mini-list__body">
-                          <span className="mini-list__title">{c.title}</span>
-                          <span className="mini-list__meta">
-                            {c.department} · <span className="mono">{c.id}</span>
-                          </span>
-                        </span>
-                        <span className="mini-list__days">
-                          <strong>{daysLeft(c.closes)}</strong>
-                          <span>days left</span>
-                        </span>
-                      </Link>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            )}
-            {phase === "searching" && briefing && (
-              <div className="side-card side-card--dark">
-                <h2 className="side-card__title">Sources being checked</h2>
-                <ul className="sources">
-                  {briefing.sources.map((s, i) => (
-                    <li key={s} className={i < Math.ceil(((stepDone + 1) / 4) * briefing.sources.length) ? "on" : ""}>
+                <ol>
+                  {briefing.steps.map((s, i) => (
+                    <li key={s} className={i < stepDone ? "pstep pstep--done" : i === stepDone ? "pstep pstep--active" : "pstep"}>
+                      <span className="pstep__mark" aria-hidden="true">
+                        {i < stepDone && <Icon name="check" size={12} stroke={3} />}
+                      </span>
                       {s}
                     </li>
                   ))}
-                  <li className={stepDone >= 2 ? "on" : ""}>Official Gazette: updates</li>
-                </ul>
+                </ol>
+                <div className="sources">
+                  <span className="sources__lead">Sources</span>
+                  {[...briefing.sources, "Official Gazette"].map((s, i) => (
+                    <span key={s} className={`sources__item ${i < Math.ceil(((stepDone + 1) / 4) * (briefing.sources.length + 1)) ? "on" : ""}`}>
+                      {s}
+                    </span>
+                  ))}
+                </div>
               </div>
             )}
+
             {phase === "results" && briefing && (
-              <div className="side-card side-card--dark">
-                <h2 className="side-card__title">How to read this briefing</h2>
-                <ul className="legend">
-                  <li>
-                    <span className="legend__swatch legend__swatch--official" />
-                    <span>
-                      <strong>From the proposal</strong> is quoted word for word from the official consultation.
-                    </span>
-                  </li>
-                  <li>
-                    <span className="legend__swatch legend__swatch--ai" />
-                    <span>
-                      <strong>Sada&rsquo;s reading</strong> is the assistant&rsquo;s interpretation for your situation. It
-                      is not an official statement.
-                    </span>
-                  </li>
-                </ul>
-              </div>
+              <p className="done-line">
+                <span className="done-line__tick">
+                  <Icon name="check" size={12} stroke={3} />
+                </span>
+                Checked {briefing.openCount} open consultations and {briefing.updatesChecked} government updates on{" "}
+                {shortDate("2026-12-01")}
+              </p>
             )}
-          </aside>
-        </div>
+          </div>
+        )}
       </div>
 
       {/* ---------------- RESULTS ---------------- */}
       {phase === "results" && briefing && (
         <div className="results-zone">
-          <div className="wrap">
+          <div className="wrap results">
             <div className="results__head">
               <h2 className="results__title" ref={headingRef} tabIndex={-1}>
                 {briefing.findings.length === 0
                   ? "No open consultation matches your question"
                   : `${briefing.findings.length} consultation${briefing.findings.length === 1 ? "" : "s"} may affect ${subject}`}
               </h2>
+              <div className="legend">
+                <span className="legend__item">
+                  <span className="legend__sw legend__sw--official" /> From the proposal: official text, quoted
+                </span>
+                <span className="legend__item">
+                  <span className="legend__sw legend__sw--ai" /> Sada&rsquo;s reading: interpretation, not official
+                </span>
+              </div>
               {briefing.mode === "keyword" && <p className="results__meta">Matched on your words only, not your situation.</p>}
             </div>
 
@@ -437,71 +418,48 @@ export function AskSada() {
                 const left = daysLeft(c.closes);
                 const lvl = f.relevance.startsWith("Likely") ? "high" : f.relevance.startsWith("May") ? "mid" : "low";
                 return (
-                  <article key={f.id} className="finding" style={{ animationDelay: `${idx * 70}ms` }}>
-                    <div className="finding__grid">
-                      <div className="finding__main">
-                        <div className="finding__head">
-                          <span className={`rel rel--${lvl}`}>{f.relevance}</span>
-                          <span className="finding__basis">Matched on: {f.basis}</span>
-                        </div>
-                        <p className="finding__dept">
-                          {c.department} · <span className="mono">{c.id}</span>
-                        </p>
-                        <h3 className="finding__title">
-                          <Link href={`/consultations/${c.id}/?from=briefing`}>{c.title}</Link>
-                        </h3>
-                        <div className="layers">
-                          <div className="official">
-                            <span className="layer-label">From the proposal</span>
-                            {f.quoteRefs.map((r) => (
-                              <blockquote key={r}>
-                                {paraRef(c, r)} <span className="para-ref">§{r}</span>
-                              </blockquote>
-                            ))}
-                          </div>
-                          <div className="reading">
-                            <span className="layer-label layer-label--ai">
-                              <EchoGlyph size={14} /> Sada&rsquo;s reading · not an official statement
-                            </span>
-                            <p>{f.reading}</p>
-                          </div>
-                        </div>
+                  <article key={f.id} className="finding" style={{ animationDelay: `${idx * 80}ms` }}>
+                    <div className="finding__head">
+                      <span className={`rel rel--${lvl}`}>{f.relevance}</span>
+                      <span className="finding__basis">Matched on {f.basis}</span>
+                    </div>
+                    <h3 className="finding__title">
+                      <Link href={`/consultations/${c.id}/?from=briefing`}>{c.title}</Link>
+                    </h3>
+                    <div className="layers">
+                      <div className="official">
+                        <span className="layer-label">From the proposal</span>
+                        {f.quoteRefs.map((r) => (
+                          <blockquote key={r}>
+                            {paraRef(c, r)} <span className="para-ref">§{r}</span>
+                          </blockquote>
+                        ))}
                       </div>
-                      <div className="finding__side">
-                        <dl className="facts">
-                          <div>
-                            <dt>Status</dt>
-                            <dd>
-                              <span className="status">
-                                <span className="status__dot" /> Open for feedback
-                              </span>
-                            </dd>
-                          </div>
-                          <div>
-                            <dt>Closes</dt>
-                            <dd>
-                              {shortDate(c.closes)}{" "}
-                              <span className={left <= 7 ? "days days--soon" : "days"}>{left} days left</span>
-                            </dd>
-                          </div>
-                          <div>
-                            <dt>Source</dt>
-                            <dd>
-                              {c.department}, consultation {c.id}
-                              <br />
-                              <button
-                                className="link-btn"
-                                onClick={(e) => setSource({ id: c.id, refs: f.quoteRefs, trigger: e.currentTarget })}
-                              >
-                                View source
-                              </button>
-                            </dd>
-                          </div>
-                        </dl>
-                        <Link href={`/consultations/${c.id}/?from=briefing`} className="btn btn--primary btn--block">
-                          Read &amp; respond
-                        </Link>
+                      <div className="reading">
+                        <span className="layer-label layer-label--ai">
+                          <EchoGlyph size={13} /> Sada&rsquo;s reading
+                        </span>
+                        <p>{f.reading}</p>
                       </div>
+                    </div>
+                    <div className="finding__foot">
+                      <span className="finding__meta">
+                        <span className="status">
+                          <span className="status__dot" /> Open
+                        </span>
+                        <span className={left <= 7 ? "days days--soon" : "days"}>
+                          {left} days left, closes {shortDate(c.closes)}
+                        </span>
+                        <span className="finding__src">
+                          Source: {c.department}, {c.id}{" "}
+                          <button className="link-btn" onClick={(e) => setSource({ id: c.id, refs: f.quoteRefs, trigger: e.currentTarget })}>
+                            View source
+                          </button>
+                        </span>
+                      </span>
+                      <Link href={`/consultations/${c.id}/?from=briefing`} className="btn btn--primary">
+                        Read and respond
+                      </Link>
                     </div>
                   </article>
                 );
@@ -511,17 +469,14 @@ export function AskSada() {
             {briefing.findings.length === 0 && (
               <div className="empty">
                 <p>
-                  Sada checked every open consultation and didn&rsquo;t find one that matches &ldquo;{query}&rdquo;. That
-                  doesn&rsquo;t mean nothing affects you: it may be phrased differently, or not open yet.
+                  Sada checked every open consultation and didn&rsquo;t find one that matches. It may be phrased differently,
+                  or not open yet.
                 </p>
-                <div className="prompts prompts--light">
-                  <Link className="prompt" href="/consultations/">
-                    Browse all open consultations
+                <div className="empty__actions">
+                  <Link className="btn btn--primary" href="/consultations/">
+                    Browse open consultations
                   </Link>
-                  <Link className="prompt" href="/topics/">
-                    Browse by topic
-                  </Link>
-                  <button className="prompt" onClick={stop}>
+                  <button className="btn btn--ghost" onClick={stop}>
                     Change your question
                   </button>
                 </div>
@@ -531,8 +486,7 @@ export function AskSada() {
             {briefing.alsoChecked.length > 0 && (
               <div className="also">
                 <button className="also__toggle" aria-expanded={showAlso} onClick={() => setShowAlso((v) => !v)}>
-                  <span>{showAlso ? "−" : "+"}</span> Also checked: {briefing.alsoChecked.length} consultation
-                  {briefing.alsoChecked.length === 1 ? "" : "s"}, probably not relevant
+                  {showAlso ? "Hide" : "Show"} {briefing.alsoChecked.length} more that Sada checked and ruled out
                 </button>
                 {showAlso && (
                   <ul>
@@ -541,7 +495,7 @@ export function AskSada() {
                       return (
                         <li key={a.id}>
                           <Link href={`/consultations/${c.id}/`}>{c.title}</Link>
-                          <span className="muted"> · {a.reason}</span>
+                          <span className="muted"> {a.reason}</span>
                         </li>
                       );
                     })}
@@ -557,7 +511,7 @@ export function AskSada() {
               <Link href="/consultations/" className="btn btn--ghost btn--sm">
                 Browse without Sada
               </Link>
-              <span className="muted small">Was this useful? · Report a problem with this answer</span>
+              <span className="muted small">Something wrong with this answer? Report it</span>
             </div>
           </div>
         </div>

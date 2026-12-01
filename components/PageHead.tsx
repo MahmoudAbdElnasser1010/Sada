@@ -25,7 +25,6 @@ export function PageHead({
             </span>
           ))}
         </nav>
-        {overline && <p className="overline overline--light">{overline}</p>}
         <h1 className="h1">{title}</h1>
         {lede && <p className="lede lede--light">{lede}</p>}
         {children}

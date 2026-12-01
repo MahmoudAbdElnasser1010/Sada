@@ -22,6 +22,8 @@ export function BrowseAll() {
     setTopic(p.get("topic") || "");
     setDept(p.get("dept") || "");
     setClosingOnly(p.get("closing") === "1");
+    const role = p.get("role") as Role | null;
+    if (role && ROLES.some((r) => r.id === role)) setRoles([role]);
   }, []);
 
   const list = useMemo(() => {

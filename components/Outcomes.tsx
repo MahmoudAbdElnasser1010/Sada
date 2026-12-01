@@ -13,7 +13,7 @@ const verdictClass = (v: Outcome["verdict"]) =>
 export function Verdict({ v }: { v: Outcome["verdict"] }) {
   return (
     <span className={`verdict verdict--${verdictClass(v)}`}>
-      {v === "Not changed" ? "Not changed · reasons published" : v}
+      {v === "Not changed" ? "Not changed, reasons published" : v}
     </span>
   );
 }
@@ -23,16 +23,14 @@ export function OutcomeFeature({ o }: { o: Outcome }) {
     <article className="outcome">
       <div className="outcome__head">
         <div>
-          <p className="outcome__dept">
-            {o.department} · <span className="mono">{o.id}</span>
-          </p>
+          <p className="outcome__dept">{o.department}</p>
           <h3 className="outcome__title">{o.title}</h3>
         </div>
         <Verdict v={o.verdict} />
       </div>
       <div className="flow">
         <div className="flow__card">
-          <span className="flow__label">1 · Proposed, {o.proposedDate}</span>
+          <span className="flow__label">Proposed in {o.proposedDate}</span>
           <p className="flow__big">Monthly</p>
           <p className="flow__text">{o.proposed}</p>
         </div>
@@ -40,7 +38,7 @@ export function OutcomeFeature({ o }: { o: Outcome }) {
           <Arrow />
         </div>
         <div className="flow__card">
-          <span className="flow__label">2 · What people said</span>
+          <span className="flow__label">What people said</span>
           <p className="flow__big">{fmt(o.responses)}</p>
           <p className="flow__text">responses. {o.said}</p>
           {o.themes && (
@@ -60,7 +58,7 @@ export function OutcomeFeature({ o }: { o: Outcome }) {
           <Arrow />
         </div>
         <div className="flow__card flow__card--result">
-          <span className="flow__label">3 · What changed, {o.decidedDate}</span>
+          <span className="flow__label">Decided in {o.decidedDate}</span>
           <p className="flow__big">Quarterly</p>
           <p className="flow__text">{o.decided}</p>
         </div>
@@ -86,7 +84,7 @@ export function OutcomeCard({ o }: { o: Outcome }) {
       <Verdict v={o.verdict} />
       <h3 className="ledger__title">{o.title}</h3>
       <p className="ledger__meta">
-        {o.department} · {fmt(o.responses)} responses · decided {o.decidedDate}
+        {o.department}, {fmt(o.responses)} responses, decided {o.decidedDate}
       </p>
       <dl className="ledger__dl">
         <dt>Proposed</dt>

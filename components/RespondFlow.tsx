@@ -95,7 +95,7 @@ export function RespondFlow({ id }: { id: string }) {
       {step !== "done" && (
         <div className="respond__head">
           <p className="eyebrow">
-            {c.department} · <span className="mono">{c.id}</span>
+            {c.department}, consultation {c.id}
           </p>
           <h1 className="h2" ref={topRef} tabIndex={-1}>
             {step === "form" ? "Have your say on " : "Check your response to "}

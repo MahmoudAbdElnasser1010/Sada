@@ -1,11 +1,13 @@
 import Link from "next/link";
 import { Consultation, TODAY, daysLeft, fmt, shortDate } from "@/lib/data";
+import { Icon } from "./Icons";
 
 export function ClosingLabel({ closes }: { closes: string }) {
   const left = daysLeft(closes);
   return (
     <span className={left <= 7 ? "closing closing--soon" : "closing"}>
-      Closes {shortDate(closes)} · <strong>{left} days left</strong>
+      {left} days left
+      <span className="closing__date">, closes {shortDate(closes)}</span>
     </span>
   );
 }
@@ -30,10 +32,11 @@ export function ConsultationRow({ c }: { c: Consultation }) {
   return (
     <article className="c-card">
       <div className="c-card__top">
-        <span className="c-card__dept">{c.department}</span>
-        <span className="status">
-          <span className="status__dot" /> Open
+        <span className="c-card__topic">
+          <Icon name={c.topic} size={16} />
+          {c.topic}
         </span>
+        <span className="c-card__ref">{c.id}</span>
       </div>
       <h3 className="c-card__title">
         <Link href={`/consultations/${c.id}/`} className="stretched">
@@ -41,10 +44,7 @@ export function ConsultationRow({ c }: { c: Consultation }) {
         </Link>
       </h3>
       <p className="c-card__summary">{c.summary}</p>
-      <div className="c-card__tags">
-        <span className="tag">{c.topic}</span>
-        <span className="tag tag--mono">{c.id}</span>
-      </div>
+      <p className="c-card__dept">{c.department}</p>
       <div className="c-card__time">
         <div className="meter" aria-hidden="true">
           <span className={left <= 7 ? "meter__fill meter__fill--soon" : "meter__fill"} style={{ width: `${elapsed(c)}%` }} />

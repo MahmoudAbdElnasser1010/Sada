@@ -90,8 +90,10 @@ export function ConsultationDetail({ id }: { id: string }) {
       </nav>
 
       <header className="doc-head">
-        <p className="eyebrow">
-          {c.department} · <span className="mono">Consultation {c.id}</span> · {c.topic}
+        <p className="doc-head__meta">
+          <span>{c.department}</span>
+          <span className="tag">{c.id}</span>
+          <span className="tag">{c.topic}</span>
         </p>
         <h1 className="h1 doc-head__title">{c.title}</h1>
         <p className="lede">{c.summary}</p>
@@ -165,7 +167,7 @@ export function ConsultationDetail({ id }: { id: string }) {
         {/* ---------- article ---------- */}
         <article className="doc__body">
           <section id="in-short" data-sec="0" className="in-short">
-            <span className="layer-label">In short · official summary</span>
+            <span className="layer-label">In short, from the official summary</span>
             <p>{c.inShort}</p>
           </section>
 
