@@ -109,7 +109,7 @@ export function AskSada() {
     e?.preventDefault();
     const question = (text ?? q).trim();
     if (!question) return;
-    window.history.pushState(null, "", `/?q=${encodeURIComponent(question)}`);
+    window.history.pushState(null, "", `${window.location.pathname}?q=${encodeURIComponent(question)}`);
     start(question, interpret(question).chips, []);
     setQ("");
   }
@@ -119,14 +119,14 @@ export function AskSada() {
     setPhase("idle");
     setBriefing(null);
     saveBriefing(null);
-    window.history.pushState(null, "", "/");
+    window.history.pushState(null, "", window.location.pathname);
   }
 
   function stop() {
     clearTimers();
     setPhase("idle");
     setQ(query);
-    window.history.pushState(null, "", "/");
+    window.history.pushState(null, "", window.location.pathname);
   }
 
   function removeChip(id: Persona) {

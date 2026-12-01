@@ -37,6 +37,12 @@ Other scripted questions: *What's changing in public transport?*, *Show me consu
 - `components/ConsultationDetail.tsx`: policy page + "Ask about this proposal" rail
 - `components/RespondFlow.tsx`: form → review → receipt
 - `lib/data.ts`: fictional consultations and outcomes; `lib/sada.ts`: scripted agent
-- `app/globals.css`: the "civic editorial" design system (tokens at the top)
+- `app/globals.css`: the "Signal" design system (tokens at the top)
 
 The prototype's "today" is fixed to 1 December 2026, so countdowns stay stable.
+
+## Live demo (GitHub Pages)
+
+https://mahmoudabdelnasser1010.github.io/Sada/
+
+To rebuild it: `STATIC_EXPORT=1 BASE_PATH=/Sada npm run build`, then publish `out/` (plus an empty `.nojekyll` file) to the `gh-pages` branch.
