@@ -5,7 +5,7 @@ export function ClosingLabel({ closes }: { closes: string }) {
   const left = daysLeft(closes);
   return (
     <span className={left <= 7 ? "closing closing--soon" : "closing"}>
-      {left} days left · closes {shortDate(closes)}
+      Closes {shortDate(closes)} · <strong>{left} days left</strong>
     </span>
   );
 }
@@ -30,12 +30,9 @@ export function ConsultationRow({ c }: { c: Consultation }) {
   return (
     <article className="c-card">
       <div className="c-card__top">
-        <span className="dept">
-          <span className="dept__badge">{initials(c.department)}</span>
-          {c.department}
-        </span>
-        <span className="pill pill--open">
-          <span className="pill__dot" /> Open
+        <span className="c-card__dept">{c.department}</span>
+        <span className="status">
+          <span className="status__dot" /> Open
         </span>
       </div>
       <h3 className="c-card__title">
@@ -57,12 +54,6 @@ export function ConsultationRow({ c }: { c: Consultation }) {
           <span className="c-card__resp">{fmt(c.responses)} responses</span>
         </div>
       </div>
-      <span className="c-card__cta" aria-hidden="true">
-        Read &amp; respond
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-          <path d="M5 12h14M13 6l6 6-6 6" />
-        </svg>
-      </span>
     </article>
   );
 }

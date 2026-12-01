@@ -38,7 +38,7 @@ export function OpenConsultations() {
 
   return (
     <>
-      <section className="find-band" aria-labelledby="find-title">
+      <section className="find-band" id="find" aria-labelledby="find-title">
         <div className="wrap find">
           <div>
             <h2 id="find-title" className="find__title">

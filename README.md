@@ -32,12 +32,14 @@ Other scripted questions: *What's changing in public transport?*, *Show me consu
 
 ## Structure
 
-- `app/page.tsx`: homepage sections
+- `app/page.tsx`: homepage (hero with Ask Sada / keyword search, quick tasks, open consultations, topics, outcomes)
+- `app/topics`, `app/departments`, `app/outcomes`, `app/how-it-works`, `app/my-responses`: browse and information pages
+- `components/Logo.tsx`: the Sada emblem and bilingual wordmark
 - `components/AskSada.tsx`: hero → briefing (context, searching, results, source panel)
 - `components/ConsultationDetail.tsx`: policy page + "Ask about this proposal" rail
 - `components/RespondFlow.tsx`: form → review → receipt
 - `lib/data.ts`: fictional consultations and outcomes; `lib/sada.ts`: scripted agent
-- `app/globals.css`: the "Signal" design system (tokens at the top)
+- `app/globals.css`: the "Civic Formal" design system (tokens at the top)
 
 The prototype's "today" is fixed to 1 December 2026, so countdowns stay stable.
 

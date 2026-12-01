@@ -1,8 +1,9 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { FormEvent, useCallback, useEffect, useRef, useState } from "react";
-import { CONSULTATIONS, OUTCOMES, daysLeft, fmt, getConsultation, paraRef, shortDate } from "@/lib/data";
+import { CONSULTATIONS, daysLeft, getConsultation, paraRef, shortDate } from "@/lib/data";
 import {
   Briefing,
   Chip,
@@ -14,8 +15,7 @@ import {
   runBriefing,
 } from "@/lib/sada";
 import { loadBriefing, saveBriefing } from "@/lib/store";
-import { EchoGlyph, EchoRings, EchoTrail } from "./Echo";
-import { initials } from "./ConsultationRow";
+import { EchoGlyph, EchoTrail } from "./Echo";
 import { SourcePanel } from "./SourcePanel";
 
 const EXAMPLES = [
@@ -34,6 +34,9 @@ export function AskSada() {
   const open = CONSULTATIONS.filter((c) => c.stage === 1);
   const closingSoon = [...open].sort((a, b) => daysLeft(a.closes) - daysLeft(b.closes)).slice(0, 3);
 
+  const router = useRouter();
+  const [mode, setMode] = useState<"ask" | "search">("ask");
+  const [kw, setKw] = useState("");
   const [q, setQ] = useState("");
   const [focused, setFocused] = useState(false);
   const [phase, setPhase] = useState<Phase>("idle");
@@ -145,76 +148,120 @@ export function AskSada() {
   const active = phase !== "idle";
   const subject = briefing?.subject ?? "you";
 
-  const totalResponses = open.reduce((s, c) => s + c.responses, 0);
   const closingCount = open.filter((c) => daysLeft(c.closes) <= 7).length;
 
+  function keywordSearch(e: FormEvent) {
+    e.preventDefault();
+    router.push(`/consultations/${kw.trim() ? `?q=${encodeURIComponent(kw.trim())}` : ""}`);
+  }
+
   return (
-    <section ref={regionRef} className="hero-zone" aria-label="Ask Sada">
+    <section ref={regionRef} className="hero-zone" id="ask" aria-label="Find consultations">
       <div className={`hero ${active ? "hero--briefing" : ""}`}>
-        <EchoRings />
+        <div className="hero__pattern" aria-hidden="true" />
         <div className="wrap hero__grid">
           {/* ---------------- LEFT ---------------- */}
           <div className="hero__main">
             {!active && (
               <>
-                <p className="kicker">
-                  <span className="kicker__dot" /> {open.length} consultations open · {closingCount} close this week
+                <p className="hero__kicker">
+                  <span className="live-dot" /> {open.length} consultations open · {closingCount} close this week
                 </p>
-                <h1 className="display">
-                  See what&rsquo;s being decided.
-                  <span className="display__soft">Say what you think.</span>
-                </h1>
-                <form className={`composer ${focused ? "composer--focus" : ""}`} onSubmit={submit} role="search">
-                  <label htmlFor="ask" className="composer__label">
-                    <EchoGlyph size={15} /> Ask Sada
-                  </label>
-                  <div className="composer__row">
-                    <input
-                      id="ask"
-                      value={q}
-                      onChange={(e) => setQ(e.target.value)}
-                      onFocus={() => setFocused(true)}
-                      onBlur={() => setTimeout(() => setFocused(false), 150)}
-                      placeholder="Ask about your work, your family or where you live…"
-                      autoComplete="off"
-                    />
-                    <button className="composer__go" type="submit" aria-label="Ask Sada" disabled={!q.trim()}>
-                      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" aria-hidden="true">
-                        <path d="M5 12h14M13 6l6 6-6 6" />
+                <h1 className="display">See what&rsquo;s being decided. Have your say.</h1>
+                <p className="hero__lede">
+                  Read government proposals in plain language, find the ones that affect you, and respond before they close.
+                </p>
+
+                <div className="finder">
+                  <div className="finder__tabs" role="tablist" aria-label="How do you want to find consultations?">
+                    <button
+                      role="tab"
+                      aria-selected={mode === "ask"}
+                      className={`finder__tab ${mode === "ask" ? "is-on" : ""}`}
+                      onClick={() => setMode("ask")}
+                    >
+                      <EchoGlyph size={15} /> Ask Sada
+                    </button>
+                    <button
+                      role="tab"
+                      aria-selected={mode === "search"}
+                      className={`finder__tab ${mode === "search" ? "is-on" : ""}`}
+                      onClick={() => setMode("search")}
+                    >
+                      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" aria-hidden="true">
+                        <circle cx="11" cy="11" r="7" />
+                        <path d="m20 20-3.5-3.5" />
                       </svg>
+                      Search by keyword
                     </button>
                   </div>
-                  <p className="composer__note">
-                    {focused
-                      ? "Sada reads only published consultations and official government updates."
-                      : "Answers come from published consultations and can be wrong. Every answer links to its source."}
-                  </p>
-                </form>
-                <div className="prompts" aria-label="Example questions">
-                  <span className="prompts__lead">Try</span>
-                  {EXAMPLES.map((ex) => (
-                    <button key={ex} type="button" className="prompt" onClick={() => submit(undefined, ex)}>
-                      {ex}
-                    </button>
-                  ))}
+
+                  {mode === "ask" ? (
+                    <form className={`composer ${focused ? "composer--focus" : ""}`} onSubmit={submit} role="search">
+                      <label htmlFor="ask-input" className="sr-only">
+                        Ask Sada a question in your own words
+                      </label>
+                      <div className="composer__row">
+                        <input
+                          id="ask-input"
+                          value={q}
+                          onChange={(e) => setQ(e.target.value)}
+                          onFocus={() => setFocused(true)}
+                          onBlur={() => setTimeout(() => setFocused(false), 150)}
+                          placeholder="Describe your situation, e.g. Is anything being decided that affects my café?"
+                          autoComplete="off"
+                        />
+                        <button className="btn btn--gold composer__go" type="submit" disabled={!q.trim()}>
+                          Ask
+                        </button>
+                      </div>
+                      <p className="composer__note">
+                        Sada&rsquo;s assistant reads only published consultations. Answers can be wrong; each one links to its
+                        official source.
+                      </p>
+                    </form>
+                  ) : (
+                    <form className="composer" onSubmit={keywordSearch} role="search">
+                      <label htmlFor="kw-input" className="sr-only">
+                        Search consultations by keyword
+                      </label>
+                      <div className="composer__row">
+                        <input
+                          id="kw-input"
+                          value={kw}
+                          onChange={(e) => setKw(e.target.value)}
+                          placeholder="Keyword or reference, e.g. licence, bus, SC-2048"
+                          autoComplete="off"
+                        />
+                        <button className="btn btn--gold composer__go" type="submit">
+                          Search
+                        </button>
+                      </div>
+                      <p className="composer__note">Searches titles, summaries and reference numbers. No AI involved.</p>
+                    </form>
+                  )}
+                  {mode === "ask" && (
+                    <div className="prompts" aria-label="Example questions">
+                      <span className="prompts__lead">Examples:</span>
+                      {EXAMPLES.map((ex) => (
+                        <button key={ex} type="button" className="prompt" onClick={() => submit(undefined, ex)}>
+                          {ex}
+                        </button>
+                      ))}
+                    </div>
+                  )}
                 </div>
-                <p className="hero__browse">
-                  Prefer to browse?{" "}
-                  <Link href="/consultations/" className="link-light">
-                    See all {open.length} open consultations →
-                  </Link>
-                </p>
               </>
             )}
 
             {active && (
               <div className="briefing">
                 <div className="briefing__top">
-                  <span className="kicker kicker--signal">
+                  <span className="hero__kicker">
                     <EchoGlyph size={14} /> Sada briefing
                   </span>
-                  <button className="btn btn--glass btn--sm" onClick={close}>
-                    Close briefing ✕
+                  <button className="btn btn--outline-light btn--sm" onClick={close}>
+                    Close briefing
                   </button>
                 </div>
                 <h1 className="briefing__q" tabIndex={-1}>
@@ -222,7 +269,7 @@ export function AskSada() {
                 </h1>
 
                 <div className="context">
-                  <p className="context__label">Here&rsquo;s how I understood your question</p>
+                  <p className="context__label">How Sada understood your question</p>
                   <div className="context__chips">
                     {chips.map((c) => (
                       <span key={c.id} className="chip chip--context">
@@ -264,7 +311,7 @@ export function AskSada() {
                       )}
                     </div>
                   </div>
-                  <p className="context__note">Used for this search only. Edit or remove anything that&rsquo;s wrong.</p>
+                  <p className="context__note">Used for this search only and not saved. Remove anything that&rsquo;s wrong.</p>
                 </div>
 
                 {phase === "searching" && briefing && (
@@ -297,7 +344,7 @@ export function AskSada() {
                 {phase === "results" && briefing && (
                   <p className="done-line">
                     <span className="done-line__tick">✓</span> Checked {briefing.openCount} open consultations and{" "}
-                    {briefing.updatesChecked} government updates · {shortDate("2026-12-01")}
+                    {briefing.updatesChecked} government updates on {shortDate("2026-12-01")}
                   </p>
                 )}
               </div>
@@ -307,23 +354,26 @@ export function AskSada() {
           {/* ---------------- RIGHT ---------------- */}
           <aside className="hero__side">
             {!active && (
-              <div className="glass-card">
-                <div className="glass-card__head">
-                  <h2 className="glass-card__title">Closing this week</h2>
-                  <span className="pill pill--warn">{closingCount}</span>
+              <div className="side-card">
+                <div className="side-card__head">
+                  <h2 className="side-card__title">Closing this week</h2>
+                  <Link href="/consultations/?closing=1" className="link-strong small">
+                    View all
+                  </Link>
                 </div>
                 <ul className="mini-list">
                   {closingSoon.map((c) => (
                     <li key={c.id}>
                       <Link href={`/consultations/${c.id}/`}>
-                        <span className="dept__badge dept__badge--dark">{initials(c.department)}</span>
                         <span className="mini-list__body">
                           <span className="mini-list__title">{c.title}</span>
-                          <span className="mini-list__meta">{c.department}</span>
+                          <span className="mini-list__meta">
+                            {c.department} · <span className="mono">{c.id}</span>
+                          </span>
                         </span>
                         <span className="mini-list__days">
                           <strong>{daysLeft(c.closes)}</strong>
-                          <span>days</span>
+                          <span>days left</span>
                         </span>
                       </Link>
                     </li>
@@ -332,8 +382,8 @@ export function AskSada() {
               </div>
             )}
             {phase === "searching" && briefing && (
-              <div className="glass-card">
-                <h2 className="glass-card__title">Sources being checked</h2>
+              <div className="side-card side-card--dark">
+                <h2 className="side-card__title">Sources being checked</h2>
                 <ul className="sources">
                   {briefing.sources.map((s, i) => (
                     <li key={s} className={i < Math.ceil(((stepDone + 1) / 4) * briefing.sources.length) ? "on" : ""}>
@@ -345,8 +395,8 @@ export function AskSada() {
               </div>
             )}
             {phase === "results" && briefing && (
-              <div className="glass-card">
-                <h2 className="glass-card__title">How to read this briefing</h2>
+              <div className="side-card side-card--dark">
+                <h2 className="side-card__title">How to read this briefing</h2>
                 <ul className="legend">
                   <li>
                     <span className="legend__swatch legend__swatch--official" />
@@ -357,52 +407,25 @@ export function AskSada() {
                   <li>
                     <span className="legend__swatch legend__swatch--ai" />
                     <span>
-                      <strong>Sada&rsquo;s reading</strong> is my interpretation for your situation, not an official
-                      statement.
+                      <strong>Sada&rsquo;s reading</strong> is the assistant&rsquo;s interpretation for your situation. It
+                      is not an official statement.
                     </span>
-                  </li>
-                  <li>
-                    <span className="legend__swatch" />
-                    <span>Nothing here is saved to an account.</span>
                   </li>
                 </ul>
               </div>
             )}
           </aside>
         </div>
-
-        {!active && (
-          <div className="wrap">
-            <dl className="stats">
-              <div>
-                <dt>Open consultations</dt>
-                <dd>{open.length}</dd>
-              </div>
-              <div>
-                <dt>Closing this week</dt>
-                <dd>{closingCount}</dd>
-              </div>
-              <div>
-                <dt>Responses so far</dt>
-                <dd>{fmt(totalResponses)}</dd>
-              </div>
-              <div>
-                <dt>Decisions published this year</dt>
-                <dd>{OUTCOMES.length}</dd>
-              </div>
-            </dl>
-          </div>
-        )}
       </div>
 
-      {/* ---------------- RESULTS (light zone) ---------------- */}
+      {/* ---------------- RESULTS ---------------- */}
       {phase === "results" && briefing && (
         <div className="results-zone">
           <div className="wrap">
             <div className="results__head">
               <h2 className="results__title" ref={headingRef} tabIndex={-1}>
                 {briefing.findings.length === 0
-                  ? "I didn't find an open consultation that matches."
+                  ? "No open consultation matches your question"
                   : `${briefing.findings.length} consultation${briefing.findings.length === 1 ? "" : "s"} may affect ${subject}`}
               </h2>
               {briefing.mode === "keyword" && <p className="results__meta">Matched on your words only, not your situation.</p>}
@@ -415,61 +438,69 @@ export function AskSada() {
                 const lvl = f.relevance.startsWith("Likely") ? "high" : f.relevance.startsWith("May") ? "mid" : "low";
                 return (
                   <article key={f.id} className="finding" style={{ animationDelay: `${idx * 70}ms` }}>
-                    <div className="finding__head">
-                      <span className={`rel rel--${lvl}`}>
-                        <span className="rel__bars" aria-hidden="true">
-                          <i />
-                          <i />
-                          <i />
-                        </span>
-                        {f.relevance}
-                      </span>
-                      <span className="finding__basis">Matched on: {f.basis}</span>
-                    </div>
                     <div className="finding__grid">
                       <div className="finding__main">
+                        <div className="finding__head">
+                          <span className={`rel rel--${lvl}`}>{f.relevance}</span>
+                          <span className="finding__basis">Matched on: {f.basis}</span>
+                        </div>
+                        <p className="finding__dept">
+                          {c.department} · <span className="mono">{c.id}</span>
+                        </p>
                         <h3 className="finding__title">
                           <Link href={`/consultations/${c.id}/?from=briefing`}>{c.title}</Link>
                         </h3>
-                        <div className="official">
-                          <span className="layer-label">From the proposal</span>
-                          {f.quoteRefs.map((r) => (
-                            <blockquote key={r}>
-                              {paraRef(c, r)} <span className="para-ref">§{r}</span>
-                            </blockquote>
-                          ))}
-                        </div>
-                        <div className="reading">
-                          <span className="layer-label layer-label--ai">
-                            <EchoGlyph size={14} /> Sada&rsquo;s reading · not an official statement
-                          </span>
-                          <p>{f.reading}</p>
+                        <div className="layers">
+                          <div className="official">
+                            <span className="layer-label">From the proposal</span>
+                            {f.quoteRefs.map((r) => (
+                              <blockquote key={r}>
+                                {paraRef(c, r)} <span className="para-ref">§{r}</span>
+                              </blockquote>
+                            ))}
+                          </div>
+                          <div className="reading">
+                            <span className="layer-label layer-label--ai">
+                              <EchoGlyph size={14} /> Sada&rsquo;s reading · not an official statement
+                            </span>
+                            <p>{f.reading}</p>
+                          </div>
                         </div>
                       </div>
                       <div className="finding__side">
-                        <span className="pill pill--open">
-                          <span className="pill__dot" /> Open for feedback
-                        </span>
-                        <p className={`finding__days ${left <= 7 ? "is-soon" : ""}`}>
-                          <strong>{left}</strong> days left
-                        </p>
-                        <p className="finding__close">Closes {shortDate(c.closes)}</p>
-                        <EchoTrail current={c.stage} mini />
+                        <dl className="facts">
+                          <div>
+                            <dt>Status</dt>
+                            <dd>
+                              <span className="status">
+                                <span className="status__dot" /> Open for feedback
+                              </span>
+                            </dd>
+                          </div>
+                          <div>
+                            <dt>Closes</dt>
+                            <dd>
+                              {shortDate(c.closes)}{" "}
+                              <span className={left <= 7 ? "days days--soon" : "days"}>{left} days left</span>
+                            </dd>
+                          </div>
+                          <div>
+                            <dt>Source</dt>
+                            <dd>
+                              {c.department}, consultation {c.id}
+                              <br />
+                              <button
+                                className="link-btn"
+                                onClick={(e) => setSource({ id: c.id, refs: f.quoteRefs, trigger: e.currentTarget })}
+                              >
+                                View source
+                              </button>
+                            </dd>
+                          </div>
+                        </dl>
                         <Link href={`/consultations/${c.id}/?from=briefing`} className="btn btn--primary btn--block">
                           Read &amp; respond
                         </Link>
-                        <div className="source-box">
-                          <span className="source-box__label">Source</span>
-                          <span className="source-box__dept">{c.department}</span>
-                          <span className="mono">Consultation {c.id}</span>
-                          <span className="muted">Published {shortDate(c.opened)}</span>
-                          <button
-                            className="link-btn"
-                            onClick={(e) => setSource({ id: c.id, refs: f.quoteRefs, trigger: e.currentTarget })}
-                          >
-                            View source
-                          </button>
-                        </div>
                       </div>
                     </div>
                   </article>
@@ -480,12 +511,15 @@ export function AskSada() {
             {briefing.findings.length === 0 && (
               <div className="empty">
                 <p>
-                  I checked every open consultation and didn&rsquo;t find one that matches &ldquo;{query}&rdquo;. That
-                  doesn&rsquo;t mean nothing affects you. It may be phrased differently, or not open yet.
+                  Sada checked every open consultation and didn&rsquo;t find one that matches &ldquo;{query}&rdquo;. That
+                  doesn&rsquo;t mean nothing affects you: it may be phrased differently, or not open yet.
                 </p>
                 <div className="prompts prompts--light">
                   <Link className="prompt" href="/consultations/">
                     Browse all open consultations
+                  </Link>
+                  <Link className="prompt" href="/topics/">
+                    Browse by topic
                   </Link>
                   <button className="prompt" onClick={stop}>
                     Change your question

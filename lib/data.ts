@@ -567,3 +567,7 @@ export function paraRef(c: Consultation, ref: string) {
 
 export const TOPICS = Array.from(new Set(CONSULTATIONS.map((c) => c.topic))).sort();
 export const DEPARTMENTS = Array.from(new Set(CONSULTATIONS.map((c) => c.department))).sort();
+
+export function slugify(s: string) {
+  return s.toLowerCase().replace(/[^a-z]+/g, "-").replace(/(^-|-$)/g, "");
+}

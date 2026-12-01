@@ -101,6 +101,45 @@ export function ConsultationDetail({ id }: { id: string }) {
         />
       </header>
 
+      <section className="glance" aria-labelledby="glance-title">
+        <h2 id="glance-title" className="glance__title">
+          At a glance
+        </h2>
+        <dl className="glance__grid">
+          <div>
+            <dt>What&rsquo;s proposed</dt>
+            <dd>{c.sections[0].paras[0]}</dd>
+            <a href="#sec-1" className="glance__link">
+              Read section 1
+            </a>
+          </div>
+          <div>
+            <dt>Who may be affected</dt>
+            <dd>{c.sections.find((s) => s.title === "Who may be affected")?.paras[0]}</dd>
+            <a href="#sec-3" className="glance__link">
+              Read section 3
+            </a>
+          </div>
+          <div>
+            <dt>Deadline</dt>
+            <dd>
+              {longDate(c.closes)}
+              <br />
+              <span className={left <= 7 ? "oxide" : "muted"}>{left} days left</span>
+            </dd>
+          </div>
+          <div>
+            <dt>How to respond</dt>
+            <dd>Online form, about 5 minutes. Sign in with National ID to submit.</dd>
+            {!responded && (
+              <Link href={respondHref()} className="glance__link">
+                Have your say
+              </Link>
+            )}
+          </div>
+        </dl>
+      </section>
+
       <div className="doc">
         {/* ---------- index ---------- */}
         <nav className="doc__index" aria-label="On this page">
