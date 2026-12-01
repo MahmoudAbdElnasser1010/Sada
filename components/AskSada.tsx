@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { FormEvent, useCallback, useEffect, useRef, useState } from "react";
-import { CONSULTATIONS, daysLeft, getConsultation, paraRef, shortDate } from "@/lib/data";
+import { CONSULTATIONS, OUTCOMES, TODAY, daysLeft, fmt, getConsultation, paraRef, shortDate } from "@/lib/data";
 import {
   Briefing,
   Chip,
@@ -150,7 +150,10 @@ export function AskSada() {
   const subject = briefing?.subject ?? "you";
 
   const closingCount = open.filter((c) => daysLeft(c.closes) <= 7).length;
-  const demo = getConsultation("SC-2048")!;
+  const closingWeek = open.filter((c) => daysLeft(c.closes) <= 7).sort((a, b) => daysLeft(a.closes) - daysLeft(b.closes));
+  const latest = OUTCOMES[0];
+  const elapsedPct = (o: string, e: string) =>
+    Math.min(100, Math.max(4, ((Date.parse(TODAY) - Date.parse(o)) / (Date.parse(e) - Date.parse(o))) * 100));
 
   function keywordSearch(e: FormEvent) {
     e.preventDefault();
@@ -247,48 +250,48 @@ export function AskSada() {
             </div>
 
             <div className="hero__visual">
-              <div className="preview" aria-label="Example of a Sada answer">
-                <div className="preview__bar">
-                  <span className="preview__q">
-                    <EchoGlyph size={14} /> &ldquo;{EXAMPLES[0]}&rdquo;
+              <div className="live" aria-labelledby="live-title">
+                <div className="live__head">
+                  <h2 id="live-title" className="live__title">
+                    <span className="live-dot" /> Closing this week
+                  </h2>
+                  <span className="live__date">Updated {shortDate(TODAY)}</span>
+                </div>
+                <ul className="live__list">
+                  {closingWeek.map((c) => {
+                    const left = daysLeft(c.closes);
+                    return (
+                      <li key={c.id}>
+                        <Link href={`/consultations/${c.id}/`} className="live__item">
+                          <span className="live__days">
+                            <strong>{left}</strong>
+                            {left === 1 ? "day" : "days"}
+                          </span>
+                          <span className="live__body">
+                            <span className="live__name">{c.title}</span>
+                            <span className="live__meta">
+                              {c.department}, {fmt(c.responses)} responses
+                            </span>
+                            <span className="meter" aria-hidden="true">
+                              <span className="meter__fill meter__fill--soon" style={{ width: `${elapsedPct(c.opened, c.closes)}%` }} />
+                            </span>
+                          </span>
+                        </Link>
+                      </li>
+                    );
+                  })}
+                </ul>
+                <Link href="/outcomes/" className="live__decision">
+                  <span className="live__decision-label">Latest decision</span>
+                  <span className="live__decision-title">{latest.title}</span>
+                  <span className="live__decision-text">
+                    {latest.decided} Based on {fmt(latest.responses)} public responses.
                   </span>
-                </div>
-                <div className="preview__body">
-                  <p className="preview__title">3 consultations may affect your café</p>
-                  <div className="preview__item">
-                    <div className="preview__head">
-                      <span className="rel rel--high">Likely affects you</span>
-                      <span className="preview__src">Ministry of Commerce, SC-2048</span>
-                    </div>
-                    <p className="preview__name">{demo.title}</p>
-                    <p className="preview__official">
-                      <span>From the proposal</span>
-                      {paraRef(demo, "1.1")}
-                    </p>
-                    <p className="preview__reading">
-                      <span>Sada&rsquo;s reading</span>
-                      If your café has fewer than 20 staff, you&rsquo;d renew every 3 years, after a new online check.
-                    </p>
-                  </div>
-                  <div className="preview__rest">
-                    <span>
-                      Food Safety Standards Update <em>Likely</em>
-                    </span>
-                    <span>
-                      Digital Payments Regulation <em>Possible</em>
-                    </span>
-                  </div>
-                </div>
-                <button className="preview__cta" onClick={() => submit(undefined, EXAMPLES[0])}>
-                  Try this example
-                </button>
+                </Link>
+                <Link href="/consultations/?closing=1" className="live__all">
+                  See everything closing soon
+                </Link>
               </div>
-              <span className="float-chip float-chip--a">
-                <Icon name="check" size={14} stroke={2.6} /> Every answer links to its source
-              </span>
-              <span className="float-chip float-chip--b">
-                <Icon name="clock" size={14} stroke={2.2} /> 12 days left to respond
-              </span>
             </div>
           </div>
         )}

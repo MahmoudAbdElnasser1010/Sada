@@ -3006,6 +3006,134 @@ textarea {
 .hero.hero--briefing {
   padding: 48px 0 40px;
 }
+.live {
+  position: relative;
+  border-radius: 22px;
+  background: var(--white);
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow-3);
+  padding: 24px;
+}
+.live__head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12px;
+}
+.live__title {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 19px;
+  letter-spacing: -0.02em;
+}
+.live__date {
+  font-size: 13px;
+  color: var(--ink-3);
+}
+.live__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.live__list li + li {
+  border-top: 1px solid var(--line);
+}
+.live__item {
+  display: grid;
+  grid-template-columns: 64px 1fr;
+  gap: 16px;
+  align-items: center;
+  padding: 14px 8px;
+  margin: 0 -8px;
+  border-radius: 12px;
+  text-decoration: none;
+  transition: background var(--t1);
+}
+.live__item:hover {
+  background: var(--mist);
+}
+.live__days {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 60px;
+  border-radius: 14px;
+  background: var(--warn-tint);
+  color: var(--warn);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.1;
+}
+.live__days strong {
+  font-size: 24px;
+  letter-spacing: -0.03em;
+}
+.live__body {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+.live__name {
+  font-size: 16.5px;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+}
+.live__item:hover .live__name {
+  color: var(--indigo-ink);
+}
+.live__meta {
+  font-size: 13.5px;
+  color: var(--ink-3);
+}
+.live__body .meter {
+  margin: 6px 0 0;
+  height: 3px;
+}
+.live__decision {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin-top: 14px;
+  padding: 16px 18px;
+  border-radius: 14px;
+  background: var(--indigo-soft);
+  box-shadow: inset 3px 0 0 var(--indigo);
+  text-decoration: none;
+}
+.live__decision:hover {
+  background: var(--indigo-tint);
+}
+.live__decision-label {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--indigo-ink);
+}
+.live__decision-title {
+  font-size: 16px;
+  font-weight: 600;
+}
+.live__decision-text {
+  font-size: 14px;
+  color: var(--ink-2);
+  line-height: 1.5;
+}
+.live__all {
+  display: block;
+  margin-top: 16px;
+  text-align: center;
+  font-size: 14.5px;
+  font-weight: 600;
+  color: var(--indigo-ink);
+  text-decoration: none;
+}
+.live__all:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
 .btn--white {
   background: #fff;
   border-color: #fff;

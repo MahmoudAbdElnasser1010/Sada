@@ -4,7 +4,7 @@ import { ConsultationRow } from "@/components/ConsultationRow";
 import { EchoGlyph } from "@/components/Echo";
 import { Icon } from "@/components/Icons";
 import { OutcomeFeature } from "@/components/Outcomes";
-import { CONSULTATIONS, DEPARTMENTS, OUTCOMES, ROLES, TOPICS, daysLeft, fmt, slugify } from "@/lib/data";
+import { CONSULTATIONS, DEPARTMENTS, OUTCOMES, ROLES, TOPICS, fmt, slugify } from "@/lib/data";
 
 const FEATURES = [
   {
@@ -64,7 +64,7 @@ const FAQ = [
 
 export default function Home() {
   const open = CONSULTATIONS.filter((c) => c.stage === 1);
-  const closing = [...open].sort((a, b) => daysLeft(a.closes) - daysLeft(b.closes)).slice(0, 3);
+  const recent = [...open].sort((a, b) => b.opened.localeCompare(a.opened)).slice(0, 3);
   const responses = open.reduce((s, c) => s + c.responses, 0);
 
   return (
@@ -164,16 +164,16 @@ export default function Home() {
           <div className="section__head">
             <div>
               <h2 id="open-title" className="h2">
-                Closing soon
+                Recently opened
               </h2>
-              <p className="lede">Have your say before these consultations close.</p>
+              <p className="lede">The newest proposals open for public feedback.</p>
             </div>
             <Link href="/consultations/" className="btn btn--ghost">
               See all {open.length} consultations
             </Link>
           </div>
           <div className="c-grid">
-            {closing.map((c) => (
+            {recent.map((c) => (
               <ConsultationRow key={c.id} c={c} />
             ))}
           </div>
