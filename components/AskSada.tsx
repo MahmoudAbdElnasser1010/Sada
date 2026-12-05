@@ -1,9 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { FormEvent, useCallback, useEffect, useRef, useState } from "react";
-import { CONSULTATIONS, TODAY, daysLeft, fmt, getConsultation, paraRef, shortDate } from "@/lib/data";
+import { CONSULTATIONS, TODAY, daysLeft, getConsultation, paraRef, shortDate } from "@/lib/data";
 import {
   Briefing,
   Chip,
@@ -26,6 +25,8 @@ const EXAMPLES = [
   "Show me consultations relevant to parents.",
 ];
 
+const FEATURED = ["PT-2030", "SC-2048", "FS-0311"];
+
 type Phase = "idle" | "searching" | "results";
 
 const prefersReduced = () =>
@@ -33,13 +34,11 @@ const prefersReduced = () =>
 
 export function AskSada() {
   const open = CONSULTATIONS.filter((c) => c.stage === 1);
-  const closingSoon = [...open].sort((a, b) => daysLeft(a.closes) - daysLeft(b.closes)).slice(0, 3);
+  // Editor's picks for the hero: one closing soon, one business, one health. All real, open consultations.
+  const featured = FEATURED.map((id) => getConsultation(id)).filter((c): c is NonNullable<typeof c> => !!c && c.stage === 1);
 
-  const router = useRouter();
-  const [mode, setMode] = useState<"ask" | "search">("ask");
-  const [kw, setKw] = useState("");
   const [q, setQ] = useState("");
-  const [focused, setFocused] = useState(false);
+  const inputRef = useRef<HTMLInputElement>(null);
   const [phase, setPhase] = useState<Phase>("idle");
   const [query, setQuery] = useState("");
   const [chips, setChips] = useState<Chip[]>([]);
@@ -112,7 +111,10 @@ export function AskSada() {
   function submit(e?: FormEvent, text?: string) {
     e?.preventDefault();
     const question = (text ?? q).trim();
-    if (!question) return;
+    if (!question) {
+      inputRef.current?.focus();
+      return;
+    }
     window.history.pushState(null, "", `${window.location.pathname}?q=${encodeURIComponent(question)}`);
     start(question, interpret(question).chips, []);
     setQ("");
@@ -150,14 +152,6 @@ export function AskSada() {
   const subject = briefing?.subject ?? "you";
 
   const closingCount = open.filter((c) => daysLeft(c.closes) <= 7).length;
-  const closingWeek = open.filter((c) => daysLeft(c.closes) <= 7).sort((a, b) => daysLeft(a.closes) - daysLeft(b.closes));
-  const elapsedPct = (o: string, e: string) =>
-    Math.min(100, Math.max(4, ((Date.parse(TODAY) - Date.parse(o)) / (Date.parse(e) - Date.parse(o))) * 100));
-
-  function keywordSearch(e: FormEvent) {
-    e.preventDefault();
-    router.push(`/consultations/${kw.trim() ? `?q=${encodeURIComponent(kw.trim())}` : ""}`);
-  }
 
   return (
     <section ref={regionRef} className="hero-zone" id="ask" aria-label="Find consultations">
@@ -172,118 +166,99 @@ export function AskSada() {
           <div className="wrap hero__grid">
             <div className="hero__copy">
               <p className="hero__status">
-                <span className="live-dot" /> {open.length} consultations open, {closingCount} close this week
+                <span className="live-dot" /> {open.length} consultations open, {closingCount} closing this week
               </p>
-              <h1 className="display">See what&rsquo;s being decided. Have your say.</h1>
+              <h1 className="hero__title">Understand what&rsquo;s changing. Shape what happens next.</h1>
               <p className="hero__lede">
-                Sada is the national platform for public consultation. Read government proposals in plain language, find
-                the ones that affect you, and respond before they close.
+                Sada is the national platform for public consultation. Ask about your situation and Sada finds the
+                proposals that affect you, quoting the official text. Or browse every consultation yourself.
               </p>
 
-              <div className="search">
-                <div className="search__modes" role="tablist" aria-label="Search mode">
-                  <button role="tab" aria-selected={mode === "ask"} className={mode === "ask" ? "is-on" : ""} onClick={() => setMode("ask")}>
-                    <EchoGlyph size={14} /> Ask Sada
-                  </button>
-                  <button role="tab" aria-selected={mode === "search"} className={mode === "search" ? "is-on" : ""} onClick={() => setMode("search")}>
-                    <Icon name="search" size={14} stroke={2.2} /> Keyword search
+              <form className="ask" onSubmit={submit} role="search" aria-labelledby="ask-label">
+                <div className="ask__head">
+                  <span className="ask__name" id="ask-label">
+                    <EchoGlyph size={16} /> Ask Sada
+                  </span>
+                  <span className="ask__note">Every answer links to the official source</span>
+                </div>
+                <div className="ask__bar">
+                  <label htmlFor="ask-input" className="sr-only">
+                    Ask Sada a question in your own words
+                  </label>
+                  <input
+                    id="ask-input"
+                    ref={inputRef}
+                    value={q}
+                    onChange={(e) => setQ(e.target.value)}
+                    placeholder="What would you like to know?"
+                    autoComplete="off"
+                  />
+                  <button className="btn btn--primary composer__go" type="submit">
+                    Ask Sada <Icon name="arrow" size={16} stroke={2.2} />
                   </button>
                 </div>
-                {mode === "ask" ? (
-                  <form className="search__bar" onSubmit={submit} role="search">
-                    <label htmlFor="ask-input" className="sr-only">
-                      Ask Sada a question in your own words
-                    </label>
-                    <input
-                      id="ask-input"
-                      value={q}
-                      onChange={(e) => setQ(e.target.value)}
-                      onFocus={() => setFocused(true)}
-                      onBlur={() => setTimeout(() => setFocused(false), 150)}
-                      placeholder="Describe your situation, e.g. I run a small café"
-                      autoComplete="off"
-                    />
-                    <button className="btn btn--primary composer__go" type="submit" disabled={!q.trim()}>
-                      Ask
+                <div className="ask__prompts" aria-label="Example questions">
+                  {EXAMPLES.map((ex) => (
+                    <button key={ex} type="button" className="ask__prompt" onClick={() => submit(undefined, ex)}>
+                      {ex}
                     </button>
-                  </form>
-                ) : (
-                  <form className="search__bar" onSubmit={keywordSearch} role="search">
-                    <label htmlFor="kw-input" className="sr-only">
-                      Search consultations by keyword
-                    </label>
-                    <input
-                      id="kw-input"
-                      value={kw}
-                      onChange={(e) => setKw(e.target.value)}
-                      placeholder="Keyword or reference, e.g. licence, bus, SC-2048"
-                      autoComplete="off"
-                    />
-                    <button className="btn btn--primary composer__go" type="submit">
-                      Search
-                    </button>
-                  </form>
-                )}
-                {mode === "ask" ? (
-                  <div className="prompts" aria-label="Example questions">
-                    <span className="prompts__lead">Try:</span>
-                    {EXAMPLES.slice(0, 3).map((ex) => (
-                      <button key={ex} type="button" className="prompt" onClick={() => submit(undefined, ex)}>
-                        {ex}
-                      </button>
-                    ))}
-                  </div>
-                ) : (
-                  <p className="search__note">Searches titles, summaries and reference numbers.</p>
-                )}
-              </div>
+                  ))}
+                </div>
+              </form>
 
-              <div className="hero__ctas">
-                <Link href="/consultations/" className="btn btn--dark btn--lg">
-                  Browse consultations
+              <nav className="hero__browse" aria-label="Browse without Sada">
+                <span className="hero__browse-lead">Prefer to look yourself?</span>
+                <Link href="/consultations/" className="hero__browse-link">
+                  <Icon name="doc" size={16} /> Browse consultations
                 </Link>
-                <Link href="/how-it-works/" className="btn btn--ghost btn--lg">
-                  How it works
+                <Link href="/topics/" className="hero__browse-link">
+                  <Icon name="grid" size={16} /> Explore topics
                 </Link>
-              </div>
+                <Link href="/outcomes/" className="hero__browse-link">
+                  <Icon name="check" size={16} /> View recent decisions
+                </Link>
+              </nav>
             </div>
 
-            <div className="hero__visual">
-              <div className="live" aria-labelledby="live-title">
-                <div className="live__head">
-                  <h2 id="live-title" className="live__title">
-                    <span className="live-dot" /> Closing this week
-                  </h2>
-                  <span className="live__date">Updated {shortDate(TODAY)}</span>
-                </div>
-                <ul className="live__list">
-                  {closingWeek.map((c) => {
-                    const left = daysLeft(c.closes);
-                    return (
-                      <li key={c.id}>
-                        <Link href={`/consultations/${c.id}/`} className="live__item">
-                          <span className="live__days">
-                            <strong>{left}</strong>
-                            {left === 1 ? "day" : "days"}
-                          </span>
-                          <span className="live__body">
-                            <span className="live__name">{c.title}</span>
-                            <span className="live__meta">
-                              {c.department}, {fmt(c.responses)} responses
-                            </span>
-                            <span className="meter" aria-hidden="true">
-                              <span className="meter__fill meter__fill--soon" style={{ width: `${elapsedPct(c.opened, c.closes)}%` }} />
-                            </span>
-                          </span>
-                        </Link>
-                      </li>
-                    );
-                  })}
-                </ul>
-                <Link href="/consultations/?closing=1" className="live__all">
-                  See everything closing soon
-                </Link>
+            <div className="shaping" aria-labelledby="shaping-title">
+              <div className="shaping__head">
+                <h2 id="shaping-title" className="shaping__title">
+                  The decisions shaping tomorrow
+                </h2>
+                <span className="shaping__date">Updated {shortDate(TODAY)}</span>
               </div>
+              <ul className="shaping__list">
+                {featured.map((c) => {
+                  const left = daysLeft(c.closes);
+                  const soon = left <= 7;
+                  return (
+                    <li key={c.id}>
+                      <Link href={`/consultations/${c.id}/`} className="shaping__item">
+                        <span className="shaping__meta">
+                          <span className="shaping__topic">
+                            <Icon name={c.topic} size={14} /> {c.topic}
+                          </span>
+                          <span className="shaping__dept">{c.department}</span>
+                        </span>
+                        <span className="shaping__name">{c.title}</span>
+                        <span className="shaping__summary">{c.summary}</span>
+                        <span className={`shaping__status ${soon ? "is-soon" : ""}`}>
+                          <span className="shaping__dot" aria-hidden="true" />
+                          {soon
+                            ? `Closes in ${left} ${left === 1 ? "day" : "days"}`
+                            : `Open for input, closes ${shortDate(c.closes)}`}
+                        </span>
+                        <span className="shaping__go" aria-hidden="true">
+                          <Icon name="arrow" size={18} stroke={2} />
+                        </span>
+                      </Link>
+                    </li>
+                  );
+                })}
+              </ul>
+              <Link href="/consultations/" className="shaping__all">
+                See all {open.length} open consultations
+              </Link>
             </div>
           </div>
         )}

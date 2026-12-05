@@ -4,7 +4,7 @@ import { ConsultationRow } from "@/components/ConsultationRow";
 import { EchoGlyph } from "@/components/Echo";
 import { Icon } from "@/components/Icons";
 import { OutcomeFeature } from "@/components/Outcomes";
-import { CONSULTATIONS, DEPARTMENTS, OUTCOMES, ROLES, TOPICS, fmt, slugify } from "@/lib/data";
+import { CONSULTATIONS, DEPARTMENTS, OUTCOMES, ROLES, TOPICS, daysLeft, fmt, slugify } from "@/lib/data";
 
 const FEATURES = [
   {
@@ -64,12 +64,45 @@ const FAQ = [
 
 export default function Home() {
   const open = CONSULTATIONS.filter((c) => c.stage === 1);
-  const recent = [...open].sort((a, b) => b.opened.localeCompare(a.opened)).slice(0, 3);
+  const closing = open.filter((c) => daysLeft(c.closes) <= 7).sort((a, b) => daysLeft(a.closes) - daysLeft(b.closes));
   const responses = open.reduce((s, c) => s + c.responses, 0);
 
   return (
     <>
       <AskSada />
+
+      {/* Closing this week */}
+      <section className="section section--tight" aria-labelledby="open-title" id="open">
+        <div className="wrap">
+          <div className="section__head">
+            <div>
+              <h2 id="open-title" className="h2">
+                Closing this week
+              </h2>
+              <p className="lede">
+                {closing.length} consultation{closing.length === 1 ? " closes" : "s close"} in the next 7 days. Respond
+                before the deadline to be counted.
+              </p>
+            </div>
+            <Link href="/consultations/?closing=1" className="btn btn--ghost">
+              See everything closing soon
+            </Link>
+          </div>
+          <div className="c-grid">
+            {closing.map((c) => (
+              <ConsultationRow key={c.id} c={c} />
+            ))}
+          </div>
+          <div className="topic-row">
+            <span className="topic-row__lead">Browse by topic</span>
+            {TOPICS.map((t) => (
+              <Link key={t} href={`/topics/#${slugify(t)}`} className="topic-chip">
+                <Icon name={t} size={16} /> {t}
+              </Link>
+            ))}
+          </div>
+        </div>
+      </section>
 
       {/* Start with who you are */}
       <section className="roles-band" aria-labelledby="roles-title">
@@ -158,36 +191,6 @@ export default function Home() {
         </div>
       </section>
 
-      {/* Closing soon */}
-      <section className="section" aria-labelledby="open-title" id="open">
-        <div className="wrap">
-          <div className="section__head">
-            <div>
-              <h2 id="open-title" className="h2">
-                Recently opened
-              </h2>
-              <p className="lede">The newest proposals open for public feedback.</p>
-            </div>
-            <Link href="/consultations/" className="btn btn--ghost">
-              See all {open.length} consultations
-            </Link>
-          </div>
-          <div className="c-grid">
-            {recent.map((c) => (
-              <ConsultationRow key={c.id} c={c} />
-            ))}
-          </div>
-          <div className="topic-row">
-            <span className="topic-row__lead">Browse by topic</span>
-            {TOPICS.map((t) => (
-              <Link key={t} href={`/topics/#${slugify(t)}`} className="topic-chip">
-                <Icon name={t} size={16} /> {t}
-              </Link>
-            ))}
-          </div>
-        </div>
-      </section>
-
       {/* Outcome */}
       <section className="section section--mist" aria-labelledby="out-title">
         <div className="wrap">
@@ -196,7 +199,7 @@ export default function Home() {
               <h2 id="out-title" className="h2">
                 What changed because people spoke up
               </h2>
-              <p className="lede">A recent decision, and how public input shaped it.</p>
+              <p className="lede">The latest published decision, and how public input shaped it.</p>
             </div>
             <Link href="/outcomes/" className="btn btn--ghost">
               See all outcomes
