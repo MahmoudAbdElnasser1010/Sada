@@ -398,6 +398,24 @@ p {
   color: var(--ink);
   background: var(--mist);
 }
+.site-nav a.nav-primary {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--indigo-ink);
+  font-weight: 600;
+  background: var(--indigo-soft);
+  box-shadow: inset 0 0 0 1px var(--indigo-line);
+}
+.site-nav a.nav-primary:hover {
+  color: var(--indigo-2);
+  background: var(--indigo-tint);
+}
+.site-nav a.nav-primary.is-on {
+  color: #fff;
+  background: var(--indigo);
+  box-shadow: none;
+}
 .site-nav a.is-on {
   color: var(--indigo-ink);
   background: var(--indigo-tint);

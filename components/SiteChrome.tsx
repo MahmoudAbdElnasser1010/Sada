@@ -6,8 +6,8 @@ import { FormEvent, useState } from "react";
 import { Icon } from "./Icons";
 import { Logo } from "./Logo";
 
-const NAV = [
-  { href: "/consultations/", label: "Consultations" },
+const NAV: { href: string; label: string; primary?: boolean }[] = [
+  { href: "/consultations/", label: "Browse consultations", primary: true },
   { href: "/topics/", label: "Topics" },
   { href: "/outcomes/", label: "Outcomes" },
   { href: "/how-it-works/", label: "How it works" },
@@ -36,7 +36,13 @@ export function SiteHeader() {
         </Link>
         <nav className="site-nav" aria-label="Main">
           {NAV.map((n) => (
-            <Link key={n.href} href={n.href} className={isOn(n.href) ? "is-on" : ""} aria-current={isOn(n.href) ? "page" : undefined}>
+            <Link
+              key={n.href}
+              href={n.href}
+              className={`${n.primary ? "nav-primary" : ""} ${isOn(n.href) ? "is-on" : ""}`}
+              aria-current={isOn(n.href) ? "page" : undefined}
+            >
+              {n.primary && <Icon name="doc" size={16} />}
               {n.label}
             </Link>
           ))}
