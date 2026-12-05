@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { FormEvent, useCallback, useEffect, useRef, useState } from "react";
-import { TODAY, daysLeft, getConsultation, paraRef, shortDate } from "@/lib/data";
+import { ROLES, TODAY, daysLeft, getConsultation, paraRef, shortDate } from "@/lib/data";
 import {
   Briefing,
   Chip,
@@ -158,6 +158,7 @@ export function AskSada() {
         </svg>
 
         {!active && (
+          <>
           <div className="wrap hero__grid">
             <div className="hero__copy">
               <h1 className="hero__title">Understand what&rsquo;s changing. Shape what happens next.</h1>
@@ -203,6 +204,19 @@ export function AskSada() {
               <PaperArt />
             </div>
           </div>
+          <div className="wrap hero__roles">
+            <div className="roles-band__inner">
+              <h2 className="roles-band__title">Start with who you are</h2>
+              <div className="roles-band__links">
+                {ROLES.map((r) => (
+                  <Link key={r.id} href={`/consultations/?role=${r.id}`} className="role-pill">
+                    {r.label}
+                  </Link>
+                ))}
+              </div>
+            </div>
+          </div>
+          </>
         )}
         {active && (
           <div className="wrap briefing">

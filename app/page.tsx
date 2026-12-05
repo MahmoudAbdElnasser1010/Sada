@@ -4,7 +4,7 @@ import { EchoGlyph } from "@/components/Echo";
 import { Icon } from "@/components/Icons";
 import { OpenNow } from "@/components/OpenNow";
 import { OutcomeFeature } from "@/components/Outcomes";
-import { CONSULTATIONS, DEPARTMENTS, OUTCOMES, ROLES, TOPICS, daysLeft, fmt, slugify } from "@/lib/data";
+import { CONSULTATIONS, DEPARTMENTS, OUTCOMES, TOPICS, daysLeft, fmt, slugify } from "@/lib/data";
 
 const FEATURES = [
   {
@@ -93,22 +93,6 @@ export default function Home() {
             {TOPICS.map((t) => (
               <Link key={t} href={`/topics/#${slugify(t)}`} className="topic-chip">
                 <Icon name={t} size={16} /> {t}
-              </Link>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* Start with who you are */}
-      <section className="roles-band" aria-labelledby="roles-title">
-        <div className="wrap roles-band__inner">
-          <h2 id="roles-title" className="roles-band__title">
-            Start with who you are
-          </h2>
-          <div className="roles-band__links">
-            {ROLES.map((r) => (
-              <Link key={r.id} href={`/consultations/?role=${r.id}`} className="role-pill">
-                {r.label}
               </Link>
             ))}
           </div>

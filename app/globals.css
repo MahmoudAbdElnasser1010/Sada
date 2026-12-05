@@ -3371,17 +3371,51 @@ textarea {
 }
 .open-list {
   list-style: none;
-  margin: 0;
+  margin: 24px 0 0;
   padding: 0;
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  column-gap: 64px;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
 }
 .open-list li {
-  border-bottom: 1px solid var(--line);
+  display: flex;
 }
 .open-list .shaping__item {
-  padding: 26px 48px 26px 0;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 22px 22px 20px;
+  border-radius: 16px;
+  background: #f7f8fa;
+  transition: background var(--t1);
+}
+.open-list .shaping__item:hover {
+  background: #f0f2f6;
+}
+.open-list .shaping__name {
+  font-size: 19px;
+}
+.open-list .shaping__summary {
+  font-size: 14.5px;
+}
+.open-list .shaping__foot {
+  margin-top: auto;
+  padding-top: 10px;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+}
+.open-list .shaping__go {
+  top: 22px;
+  right: 20px;
+  margin-top: 0;
+}
+.open-list .shaping__meta {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  padding-right: 28px;
 }
 .shaping__foot {
   display: flex;
@@ -3500,6 +3534,11 @@ textarea {
     grid-template-columns: minmax(0, 1fr);
   }
 }
+@media (max-width: 1100px) and (min-width: 761px) {
+  .open-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
 @media (max-width: 600px) {
   .hero {
     padding: 40px 0 56px;
@@ -3544,6 +3583,16 @@ textarea {
   background: rgba(255, 255, 255, 0.08);
 }
 
+.hero__roles {
+  margin-top: 56px;
+}
+.hero__roles .roles-band__inner {
+  padding: 24px 0 0;
+  border-top: 1px solid var(--line);
+}
+.hero__roles .roles-band__title {
+  margin: 0;
+}
 .roles-band {
   border-top: 1px solid var(--line);
   border-bottom: 1px solid var(--line);
@@ -3967,6 +4016,22 @@ textarea {
   }
   .hdr-search {
     width: 196px;
+  }
+}
+@media (max-width: 1100px) {
+  .hdr-link {
+    display: none;
+  }
+  .hdr-search {
+    width: 170px;
+  }
+}
+@media (max-width: 960px) {
+  .site-nav a {
+    padding: 8px 7px;
+  }
+  .hdr-search {
+    width: 140px;
   }
 }
 @media (max-width: 900px) {
