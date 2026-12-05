@@ -26,6 +26,13 @@ export function BrowseAll() {
     if (role && ROLES.some((r) => r.id === role)) setRoles([role]);
   }, []);
 
+  // Searches from the header while this page is already open.
+  useEffect(() => {
+    const onFind = (e: Event) => setText((e as CustomEvent<string>).detail || "");
+    window.addEventListener("sada:find", onFind);
+    return () => window.removeEventListener("sada:find", onFind);
+  }, []);
+
   const list = useMemo(() => {
     const t = text.trim().toLowerCase();
     return CONSULTATIONS.filter((c) => c.stage === 1)

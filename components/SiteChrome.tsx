@@ -1,7 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
+import { FormEvent, useState } from "react";
+import { Icon } from "./Icons";
 import { Logo } from "./Logo";
 
 const NAV = [
@@ -14,6 +16,18 @@ const NAV = [
 export function SiteHeader() {
   const path = usePathname() || "/";
   const isOn = (href: string) => path.startsWith(href.replace(/\/$/, ""));
+  const router = useRouter();
+  const [q, setQ] = useState("");
+
+  function find(e: FormEvent) {
+    e.preventDefault();
+    const term = q.trim();
+    const url = term ? `/consultations/?q=${encodeURIComponent(term)}` : "/consultations/";
+    router.push(url);
+    // If the list is already open it won't remount, so tell it about the new search.
+    window.dispatchEvent(new CustomEvent("sada:find", { detail: term }));
+  }
+
   return (
     <header className="site-header">
       <div className="wrap site-header__inner">
@@ -28,6 +42,23 @@ export function SiteHeader() {
           ))}
         </nav>
         <div className="site-header__actions">
+          <form className="hdr-search" role="search" onSubmit={find}>
+            <label htmlFor="hdr-search-input" className="sr-only">
+              Find consultations
+            </label>
+            <Icon name="search" size={16} />
+            <input
+              id="hdr-search-input"
+              type="search"
+              placeholder="Find consultations"
+              value={q}
+              onChange={(e) => setQ(e.target.value)}
+              autoComplete="off"
+            />
+            <button type="submit" className="sr-only">
+              Find consultations
+            </button>
+          </form>
           <button type="button" className="hdr-lang" lang="ar" title="Arabic version (not in prototype)">
             العربية
           </button>
