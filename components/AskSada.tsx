@@ -15,7 +15,7 @@ import {
 } from "@/lib/sada";
 import { loadBriefing, saveBriefing } from "@/lib/store";
 import { EchoGlyph } from "./Echo";
-import { HeroArt } from "./HeroArt";
+import { HeroPhoto } from "./HeroPhoto";
 import { Icon } from "./Icons";
 import { SourcePanel } from "./SourcePanel";
 
@@ -218,7 +218,7 @@ export function AskSada() {
             </div>
 
             <div className="hero__art">
-              <HeroArt />
+              <HeroPhoto />
             </div>
           </div>
         )}
