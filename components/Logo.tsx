@@ -1,32 +1,8 @@
-/**
- * Sada mark: an open ripple around a point. A voice, and its echo coming back.
- * The open side also reads as a soft "S".
- */
-export function LogoMark({ size = 36 }: { size?: number }) {
-  return (
-    <svg width={size} height={size} viewBox="0 0 40 40" aria-hidden="true" className="logo-mark">
-      <rect width="40" height="40" rx="20" fill="#E8F0FE" />
-      <path
-        d="M12 26.5c2.2 2 5 3 8 3 5.2 0 9.5-4.3 9.5-9.5S25.2 10.5 20 10.5c-3 0-5.8 1-8 3"
-        fill="none"
-        stroke="#1D5BD8"
-        strokeWidth="3"
-        strokeLinecap="round"
-      />
-      <path d="M15.4 23.4a6 6 0 1 0 0-6.8" fill="none" stroke="#1D5BD8" strokeWidth="3" strokeLinecap="round" opacity=".5" />
-      <circle cx="20" cy="20" r="2.4" fill="#1D5BD8" />
-    </svg>
-  );
-}
+import Image from "next/image";
+import logo from "./assets/sada-logo.png";
 
-export function Logo({ light = false }: { light?: boolean }) {
-  return (
-    <span className={`logo ${light ? "logo--light" : ""}`}>
-      <LogoMark />
-      <span className="logo__name">sada</span>
-      <span className="logo__ar" lang="ar">
-        صدى
-      </span>
-    </span>
-  );
+/** Sada logo (mark, صدى and Sada), exported from the brand Figma file. */
+export function Logo({ height = 44 }: { height?: number }) {
+  const width = Math.round((logo.width / logo.height) * height);
+  return <Image src={logo} alt="Sada صدى" width={width} height={height} className="logo" priority unoptimized />;
 }

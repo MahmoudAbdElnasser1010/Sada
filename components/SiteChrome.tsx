@@ -59,8 +59,13 @@ export function SiteHeader() {
               Find consultations
             </button>
           </form>
-          <button type="button" className="hdr-lang" lang="ar" title="Arabic version (not in prototype)">
-            العربية
+          <button
+            type="button"
+            className="hdr-lang"
+            aria-label="Switch to Arabic, العربية"
+            title="العربية: Arabic version (not in this prototype)"
+          >
+            <Icon name="translate" size={20} />
           </button>
           <Link href="/my-responses/" className={`hdr-link ${isOn("/my-responses") ? "is-on" : ""}`}>
             My responses

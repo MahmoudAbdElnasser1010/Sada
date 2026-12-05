@@ -349,17 +349,10 @@ p {
   justify-self: start;
 }
 .logo {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  color: var(--ink);
-}
-.logo-mark {
   display: block;
   flex: none;
-}
-.logo > * {
-  flex-shrink: 0;
+  max-width: none;
+  height: auto;
 }
 @media (max-width: 600px) {
   .site-header__inner {
@@ -385,20 +378,6 @@ p {
   .hdr-search input {
     font-size: 16px;
   }
-}
-.logo__name {
-  font-size: 23px;
-  font-weight: 650;
-  letter-spacing: -0.04em;
-}
-.logo__ar {
-  font-family: var(--arabic);
-  font-size: 17px;
-  font-weight: 600;
-  color: var(--indigo);
-  padding-left: 10px;
-  border-left: 1px solid var(--line-2);
-  line-height: 1.2;
 }
 .site-nav {
   display: flex;
@@ -465,12 +444,29 @@ p {
   cursor: pointer;
 }
 .hdr-lang {
+  display: inline-grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  flex: none;
+  border: 1px solid transparent;
+  border-radius: 999px;
   background: none;
-  border: 0;
-  font-family: var(--arabic);
-  font-size: 15px;
   color: var(--ink-2);
   cursor: pointer;
+  transition: background var(--t1), color var(--t1), border-color var(--t1);
+}
+.hdr-lang:hover {
+  background: var(--mist);
+  color: var(--ink);
+}
+.hdr-lang:active {
+  background: var(--indigo-tint);
+  color: var(--indigo-ink);
+}
+.hdr-lang:focus-visible {
+  outline: 2px solid var(--indigo);
+  outline-offset: 2px;
 }
 .hdr-link {
   white-space: nowrap;
