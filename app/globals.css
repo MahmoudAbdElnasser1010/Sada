@@ -1162,31 +1162,6 @@ p {
   color: var(--ink-2);
   margin-top: 6px;
 }
-.legend {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px 24px;
-  margin-top: 10px;
-  font-size: 14px;
-  color: var(--ink-2);
-}
-.legend__item {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-}
-.legend__sw {
-  width: 12px;
-  height: 12px;
-  border-radius: 3px;
-}
-.legend__sw--official {
-  background: var(--white);
-  border: 1.5px solid var(--ink-3);
-}
-.legend__sw--ai {
-  background: var(--indigo);
-}
 .findings {
   display: flex;
   flex-direction: column;

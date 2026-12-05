@@ -400,14 +400,6 @@ export function AskSada() {
                   ? "No open consultation matches your question"
                   : `${briefing.findings.length} consultation${briefing.findings.length === 1 ? "" : "s"} may affect ${subject}`}
               </h2>
-              <div className="legend">
-                <span className="legend__item">
-                  <span className="legend__sw legend__sw--official" /> From the proposal: official text, quoted
-                </span>
-                <span className="legend__item">
-                  <span className="legend__sw legend__sw--ai" /> Sada&rsquo;s reading: interpretation, not official
-                </span>
-              </div>
               {briefing.mode === "keyword" && <p className="results__meta">Matched on your words only, not your situation.</p>}
             </div>
 
