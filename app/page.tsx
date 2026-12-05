@@ -4,7 +4,7 @@ import { EchoGlyph } from "@/components/Echo";
 import { Icon } from "@/components/Icons";
 import { OpenNow } from "@/components/OpenNow";
 import { OutcomeFeature } from "@/components/Outcomes";
-import { CONSULTATIONS, DEPARTMENTS, OUTCOMES, TOPICS, daysLeft, fmt, slugify } from "@/lib/data";
+import { CONSULTATIONS, DEPARTMENTS, OUTCOMES, daysLeft, fmt } from "@/lib/data";
 
 const FEATURES = [
   {
@@ -88,14 +88,6 @@ export default function Home() {
             </Link>
           </div>
           <OpenNow />
-          <div className="topic-row">
-            <span className="topic-row__lead">Browse by topic</span>
-            {TOPICS.map((t) => (
-              <Link key={t} href={`/topics/#${slugify(t)}`} className="topic-chip">
-                <Icon name={t} size={16} /> {t}
-              </Link>
-            ))}
-          </div>
         </div>
       </section>
 
