@@ -176,7 +176,6 @@ export function AskSada() {
                   <span className="ask__name" id="ask-label">
                     <EchoGlyph size={16} /> Ask Sada
                   </span>
-                  <span className="ask__note">Every answer links to the official source</span>
                 </div>
                 <div className="ask__bar">
                   <label htmlFor="ask-input" className="sr-only">
