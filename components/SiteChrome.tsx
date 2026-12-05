@@ -5,6 +5,9 @@ import { usePathname, useRouter } from "next/navigation";
 import { FormEvent, useState } from "react";
 import { Icon } from "./Icons";
 import { Logo } from "./Logo";
+import { CONSULTATIONS } from "@/lib/data";
+
+const OPEN_COUNT = CONSULTATIONS.filter((c) => c.stage === 1).length;
 
 const NAV: { href: string; label: string; primary?: boolean }[] = [
   { href: "/consultations/", label: "Browse consultations", primary: true },
@@ -42,8 +45,12 @@ export function SiteHeader() {
               className={`${n.primary ? "nav-primary" : ""} ${isOn(n.href) ? "is-on" : ""}`}
               aria-current={isOn(n.href) ? "page" : undefined}
             >
-              {n.primary && <Icon name="doc" size={16} />}
               {n.label}
+              {n.primary && (
+                <span className="nav-count" aria-label={`${OPEN_COUNT} open`}>
+                  {OPEN_COUNT}
+                </span>
+              )}
             </Link>
           ))}
         </nav>
