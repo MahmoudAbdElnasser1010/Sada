@@ -1,16 +1,15 @@
 "use client";
 
-import Link from "next/link";
 import { useEffect, useState } from "react";
-import { Role, fmt, getConsultation } from "@/lib/data";
+import { Role, getConsultation } from "@/lib/data";
 import { Icon } from "./Icons";
 
 /**
  * Hero illustration: a hand holding a consultation paper.
  * The papers swap (real open consultations); on each paper the word for who
- * it affects rolls through that consultation's real audiences, and the
- * response count counts up. An echo ring pulses out on every change.
- * Hover or focus pauses it; reduced motion shows a still paper.
+ * it affects rolls through that consultation's real audiences, and
+ * an echo ring pulses out on every change. Decorative, not interactive.
+ * Hover pauses it; reduced motion shows a still paper.
  */
 
 const PAPERS = ["PT-2030", "DP-0187", "ED-0412", "FS-0311"];
@@ -29,32 +28,6 @@ const WORD_MS = 1800;
 const LAST_WORD_MS = 2400;
 const OUT_MS = 800;
 const WORD_OUT_MS = 420;
-
-function useCountUp(target: number, run: number, still: boolean) {
-  const [n, setN] = useState(target);
-  useEffect(() => {
-    if (still) {
-      setN(target);
-      return;
-    }
-    setN(0);
-    let raf = 0;
-    let t0 = 0;
-    const dur = 1100;
-    const tick = (t: number) => {
-      if (!t0) t0 = t;
-      const p = Math.min(1, (t - t0) / dur);
-      setN(Math.round(target * (1 - Math.pow(1 - p, 3))));
-      if (p < 1) raf = requestAnimationFrame(tick);
-    };
-    const start = window.setTimeout(() => (raf = requestAnimationFrame(tick)), 350);
-    return () => {
-      window.clearTimeout(start);
-      cancelAnimationFrame(raf);
-    };
-  }, [target, run, still]);
-  return n;
-}
 
 export function PaperArt() {
   const papers = PAPERS.map((id) => getConsultation(id)!).filter(Boolean);
@@ -75,7 +48,6 @@ export function PaperArt() {
   }, []);
 
   const words = papers[i].roles.map((r) => WHO[r]);
-  const count = useCountUp(papers[i].responses, i, still);
 
   useEffect(() => {
     if (paused || still) return;
@@ -137,25 +109,15 @@ export function PaperArt() {
             </span>
           </span>
         </p>
-        <div className="pa-sheet__foot pa-rise" style={d(6)}>
-          <span className="pa-count">
-            <strong>{fmt(live ? count : c.responses)}</strong> responses
-          </span>
-          <span className="pa-stamp">Have your say</span>
-        </div>
       </div>
     );
   };
-
-  const current = papers[i];
 
   return (
     <div
       className={`paper-art ${still ? "is-still" : ""}`}
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
-      onFocus={() => setPaused(true)}
-      onBlur={() => setPaused(false)}
     >
       <svg className="pa-bg" viewBox="0 0 520 560" aria-hidden="true" preserveAspectRatio="none">
         {[100, 165, 230].map((r, k) => (
@@ -176,9 +138,7 @@ export function PaperArt() {
         <div className="pa-stack">
           <div key={`b2-${i}`} className="pa-sheet pa-sheet--back2" aria-hidden="true" />
           <div key={`b1-${i}`} className="pa-sheet pa-sheet--back1" aria-hidden="true" />
-          <Link href={`/consultations/${current.id}/`} className="pa-link" aria-label={`Open consultation: ${current.title}`}>
-            {sheet(i, "is-front", true)}
-          </Link>
+          {sheet(i, "is-front", true)}
           {leaving !== null && sheet(leaving, "is-leaving", false)}
         </div>
 
