@@ -170,7 +170,7 @@ export function AskSada() {
               <form className="ask" onSubmit={submit} role="search" aria-labelledby="ask-label">
                 <div className="ask__head">
                   <span className="ask__name" id="ask-label">
-                    <EchoGlyph size={16} stroke={1.5} /> Ask Sada
+                    <EchoGlyph size={16} /> Ask Sada
                   </span>
                 </div>
                 <div className="ask__bar">
