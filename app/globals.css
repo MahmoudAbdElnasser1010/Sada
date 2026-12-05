@@ -2993,38 +2993,6 @@ textarea {
   background: var(--indigo-tint);
 }
 
-/* Browsing without AI: equal-weight links directly under the ask box */
-.hero__browse {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 2px 26px;
-  margin-top: 26px;
-}
-.hero__browse-lead {
-  flex-basis: 100%;
-  font-size: 14px;
-  color: var(--ink-3);
-}
-.hero__browse-link {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  font-size: 15px;
-  font-weight: 600;
-  color: var(--ink);
-  text-decoration: none;
-  padding: 4px 0;
-  border-bottom: 1.5px solid transparent;
-  transition: color var(--t1), border-color var(--t1);
-}
-.hero__browse-link .icon {
-  color: var(--indigo);
-}
-.hero__browse-link:hover {
-  color: var(--indigo-ink);
-  border-bottom-color: var(--indigo-line);
-}
 
 /* The decisions shaping tomorrow: a typographic column on a single rule */
 /* Hero illustration */

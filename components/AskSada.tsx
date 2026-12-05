@@ -203,18 +203,6 @@ export function AskSada() {
                 </div>
               </form>
 
-              <nav className="hero__browse" aria-label="Browse without Sada">
-                <span className="hero__browse-lead">Prefer to look yourself?</span>
-                <Link href="/consultations/" className="hero__browse-link">
-                  <Icon name="doc" size={16} /> Browse consultations
-                </Link>
-                <Link href="/topics/" className="hero__browse-link">
-                  <Icon name="grid" size={16} /> Explore topics
-                </Link>
-                <Link href="/outcomes/" className="hero__browse-link">
-                  <Icon name="check" size={16} /> View recent decisions
-                </Link>
-              </nav>
             </div>
 
             <div className="hero__art">
