@@ -6,13 +6,23 @@ import { Icon } from "./Icons";
 
 /**
  * Hero illustration: a hand holding a consultation paper.
- * The papers swap (real open consultations); on each paper the word for who
- * it affects rolls through that consultation's real audiences, and
- * an echo ring pulses out on every change. Decorative, not interactive.
+ * Every 2 seconds the paper in the hand pulls out and tucks behind the stack,
+ * and the next one comes forward. Each paper names one audience it affects,
+ * from a real open consultation. An echo ring pulses out on every change. Decorative, not interactive.
  * Hover pauses it; reduced motion shows a still paper.
  */
 
-const PAPERS = ["PT-2030", "DP-0187", "ED-0412", "FS-0311"];
+// One paper per audience, each with a real consultation that affects them.
+const PAPERS: { id: string; role: Role }[] = [
+  { id: "PT-2030", role: "student" },
+  { id: "SC-2048", role: "business" },
+  { id: "ED-0412", role: "parent" },
+  { id: "HS-0219", role: "renter" },
+  { id: "HC-0108", role: "healthcare" },
+  { id: "HS-0301", role: "retired" },
+  { id: "TR-0904", role: "driver" },
+  { id: "DP-0187", role: "employee" },
+];
 const WHO: Record<Role, string> = {
   business: "business owners",
   employee: "employees",
@@ -24,16 +34,12 @@ const WHO: Record<Role, string> = {
   retired: "retirees",
 };
 
-const WORD_MS = 1800;
-const LAST_WORD_MS = 2400;
-const CYCLE_MS = 1100;
-const WORD_OUT_MS = 420;
+const PAPER_MS = 2000;
+const CYCLE_MS = 800;
 
 export function PaperArt() {
-  const papers = PAPERS.map((id) => getConsultation(id)!).filter(Boolean);
+  const papers = PAPERS.map((p) => ({ ...getConsultation(p.id)!, word: WHO[p.role] }));
   const [i, setI] = useState(0);
-  const [w, setW] = useState(0);
-  const [prevWord, setPrevWord] = useState<string | null>(null);
   const [leaving, setLeaving] = useState<number | null>(null);
   const [pulse, setPulse] = useState(0);
   const [paused, setPaused] = useState(false);
@@ -47,32 +53,19 @@ export function PaperArt() {
     return () => mq.removeEventListener("change", set);
   }, []);
 
-  const words = papers[i].roles.map((r) => WHO[r]);
-
   useEffect(() => {
     if (paused || still) return;
-    const last = w >= words.length - 1;
     const t = window.setTimeout(() => {
       setPulse((p) => p + 1);
-      if (!last) {
-        setPrevWord(words[w]);
-        setW(w + 1);
-        window.setTimeout(() => setPrevWord(null), WORD_OUT_MS);
-      } else {
-        setPrevWord(null);
-        setLeaving(i);
-        setI((i + 1) % papers.length);
-        setW(0);
-        window.setTimeout(() => setLeaving(null), CYCLE_MS);
-      }
-    }, last ? LAST_WORD_MS : WORD_MS);
+      setLeaving(i);
+      setI((i + 1) % papers.length);
+      window.setTimeout(() => setLeaving(null), CYCLE_MS);
+    }, PAPER_MS);
     return () => window.clearTimeout(t);
-  }, [w, i, paused, still, words, papers.length]);
+  }, [i, paused, still, papers.length]);
 
-  const content = (n: number, live: boolean) => {
+  const content = (n: number) => {
     const c = papers[n];
-    const ws = c.roles.map((r) => WHO[r]);
-    const word = live ? ws[w] : ws[ws.length - 1];
     const d = (k: number) => ({ ["--d" as string]: k });
     return (
       <div className="pa-sheet__inner">
@@ -98,16 +91,7 @@ export function PaperArt() {
         </span>
         <p className="pa-sheet__who pa-rise" style={d(5)}>
           This could change things for
-          <span className="pa-word" aria-live={live ? "polite" : undefined}>
-            {live && prevWord && (
-              <span key={`out-${prevWord}`} className="pa-word__out" aria-hidden="true">
-                {prevWord}
-              </span>
-            )}
-            <span key={`${c.id}-${word}`} className="pa-word__in">
-              {word}
-            </span>
-          </span>
+          <span className="pa-word">{c.word}</span>
         </p>
       </div>
     );
@@ -147,7 +131,7 @@ export function PaperArt() {
                 aria-hidden={!front}
               >
                 <div key={front || cycling ? `f-${k}` : "b"} className="pa-sheet__wrap">
-                  {content(k, front)}
+                  {content(k)}
                 </div>
               </div>
             );

@@ -3057,7 +3057,7 @@ textarea {
   color: var(--ink);
   box-shadow: 0 1px 2px rgba(18, 20, 43, 0.06), 0 2.4cqw 5cqw -2cqw rgba(20, 60, 150, 0.3);
   transform-origin: 50% 55%;
-  transition: transform 720ms 380ms cubic-bezier(0.2, 0.8, 0.2, 1), background-color 500ms 380ms;
+  transition: transform 520ms 230ms cubic-bezier(0.2, 0.8, 0.2, 1), background-color 400ms 230ms;
 }
 .pa-sheet__wrap,
 .pa-sheet__inner {
@@ -3084,10 +3084,20 @@ textarea {
   background: #f0f5fe;
   transform: rotate(8deg) translate(5.6cqw, -0.6cqw);
 }
-.pa-slot-3 {
+.pa-slot-3,
+.pa-slot-4,
+.pa-slot-5,
+.pa-slot-6,
+.pa-slot-7 {
   z-index: 1;
   background: #e8effd;
   transform: rotate(13deg) translate(8.4cqw, 0.8cqw);
+}
+.pa-slot-4,
+.pa-slot-5,
+.pa-slot-6,
+.pa-slot-7 {
+  z-index: 0;
 }
 .pa-sheet:not(.pa-slot-0):not(.is-cycling) .pa-sheet__inner {
   opacity: 0;
@@ -3095,10 +3105,10 @@ textarea {
 /* The paper in the hand pulls out, then tucks in at the back of the stack */
 .pa-sheet.is-cycling {
   transition: none;
-  animation: pa-cycle 1100ms cubic-bezier(0.45, 0, 0.25, 1) both;
+  animation: pa-cycle 800ms cubic-bezier(0.45, 0, 0.25, 1) both;
 }
 .pa-sheet.is-cycling .pa-sheet__inner {
-  animation: pa-fade-late 1100ms linear both;
+  animation: pa-fade-late 800ms linear both;
 }
 .pa-sheet__head {
   display: flex;
@@ -3158,46 +3168,29 @@ textarea {
   color: var(--ink-2);
 }
 .pa-slot-0 .pa-rise {
-  animation: pa-rise 520ms calc(var(--d, 0) * 70ms + 620ms) cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  animation: pa-rise 380ms calc(var(--d, 0) * 45ms + 420ms) cubic-bezier(0.2, 0.8, 0.2, 1) both;
 }
 .pa-slot-0 .pa-lines span {
   transform-origin: left center;
-  animation: pa-draw 600ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  animation: pa-draw 420ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
 }
 .pa-slot-0 .pa-lines span:nth-child(1) {
-  animation-delay: 860ms;
+  animation-delay: 560ms;
 }
 .pa-slot-0 .pa-lines span:nth-child(2) {
-  animation-delay: 940ms;
+  animation-delay: 610ms;
 }
 .pa-slot-0 .pa-lines span:nth-child(3) {
-  animation-delay: 1020ms;
+  animation-delay: 660ms;
 }
 .pa-word {
-  position: relative;
   display: block;
-  height: 1.35em;
   margin-top: 0.8cqw;
-  overflow: hidden;
   font-size: 4.6cqw;
   line-height: 1.35;
   font-weight: 600;
   letter-spacing: -0.02em;
   color: var(--indigo);
-}
-.pa-word__in,
-.pa-word__out {
-  position: absolute;
-  left: 0;
-  top: 0;
-  white-space: nowrap;
-}
-.pa-word__in {
-  background: linear-gradient(var(--indigo-tint), var(--indigo-tint)) no-repeat 0 92% / 100% 38%;
-  animation: pa-word-in 520ms cubic-bezier(0.2, 0.8, 0.2, 1) both, pa-mark 520ms 260ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
-}
-.pa-word__out {
-  animation: pa-word-out 420ms cubic-bezier(0.5, 0, 0.75, 0) both;
 }
 .pa-pulse {
   position: absolute;
@@ -3211,12 +3204,12 @@ textarea {
   transform: translate(-50%, -50%) scale(0.6);
   opacity: 0;
   pointer-events: none;
-  animation: pa-pulse 1500ms cubic-bezier(0.2, 0.7, 0.3, 1) both;
+  animation: pa-pulse 1200ms cubic-bezier(0.2, 0.7, 0.3, 1) both;
 }
 .pa-thumb {
   transform-box: fill-box;
   transform-origin: 50% 100%;
-  animation: pa-regrip 1100ms cubic-bezier(0.4, 0, 0.2, 1) both;
+  animation: pa-regrip 800ms cubic-bezier(0.4, 0, 0.2, 1) both;
 }
 @keyframes pa-cycle {
   0% {
@@ -3276,33 +3269,6 @@ textarea {
   }
   to {
     transform: scaleX(1);
-  }
-}
-@keyframes pa-word-in {
-  from {
-    opacity: 0;
-    transform: translateY(100%);
-    filter: blur(2px);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-    filter: none;
-  }
-}
-@keyframes pa-mark {
-  from {
-    background-size: 0% 38%;
-  }
-  to {
-    background-size: 100% 38%;
-  }
-}
-@keyframes pa-word-out {
-  to {
-    opacity: 0;
-    transform: translateY(-100%);
-    filter: blur(2px);
   }
 }
 @keyframes pa-pulse {
