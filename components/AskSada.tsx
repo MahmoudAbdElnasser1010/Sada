@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { FormEvent, useCallback, useEffect, useRef, useState } from "react";
-import { CONSULTATIONS, OUTCOMES, TODAY, daysLeft, fmt, getConsultation, paraRef, shortDate } from "@/lib/data";
+import { CONSULTATIONS, TODAY, daysLeft, fmt, getConsultation, paraRef, shortDate } from "@/lib/data";
 import {
   Briefing,
   Chip,
@@ -151,7 +151,6 @@ export function AskSada() {
 
   const closingCount = open.filter((c) => daysLeft(c.closes) <= 7).length;
   const closingWeek = open.filter((c) => daysLeft(c.closes) <= 7).sort((a, b) => daysLeft(a.closes) - daysLeft(b.closes));
-  const latest = OUTCOMES[0];
   const elapsedPct = (o: string, e: string) =>
     Math.min(100, Math.max(4, ((Date.parse(TODAY) - Date.parse(o)) / (Date.parse(e) - Date.parse(o))) * 100));
 
@@ -281,13 +280,6 @@ export function AskSada() {
                     );
                   })}
                 </ul>
-                <Link href="/outcomes/" className="live__decision">
-                  <span className="live__decision-label">Latest decision</span>
-                  <span className="live__decision-title">{latest.title}</span>
-                  <span className="live__decision-text">
-                    {latest.decided} Based on {fmt(latest.responses)} public responses.
-                  </span>
-                </Link>
                 <Link href="/consultations/?closing=1" className="live__all">
                   See everything closing soon
                 </Link>
