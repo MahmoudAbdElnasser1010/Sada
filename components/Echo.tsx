@@ -1,7 +1,7 @@
 import { STAGES } from "@/lib/data";
 
 /** The Sada mark: a point and three arcs. The only AI/brand glyph in the product. */
-export function EchoGlyph({ size = 18, className = "" }: { size?: number; className?: string }) {
+export function EchoGlyph({ size = 18, className = "", stroke = 1.8 }: { size?: number; className?: string; stroke?: number }) {
   return (
     <svg
       className={`echo-glyph ${className}`}
@@ -11,7 +11,7 @@ export function EchoGlyph({ size = 18, className = "" }: { size?: number; classN
       aria-hidden="true"
       fill="none"
       stroke="currentColor"
-      strokeWidth="1.8"
+      strokeWidth={stroke}
       strokeLinecap="round"
     >
       <circle cx="5" cy="12" r="2.2" fill="currentColor" stroke="none" />
