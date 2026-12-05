@@ -26,7 +26,7 @@ const WHO: Record<Role, string> = {
 
 const WORD_MS = 1800;
 const LAST_WORD_MS = 2400;
-const OUT_MS = 800;
+const CYCLE_MS = 1100;
 const WORD_OUT_MS = 420;
 
 export function PaperArt() {
@@ -63,19 +63,19 @@ export function PaperArt() {
         setLeaving(i);
         setI((i + 1) % papers.length);
         setW(0);
-        window.setTimeout(() => setLeaving(null), OUT_MS);
+        window.setTimeout(() => setLeaving(null), CYCLE_MS);
       }
     }, last ? LAST_WORD_MS : WORD_MS);
     return () => window.clearTimeout(t);
   }, [w, i, paused, still, words, papers.length]);
 
-  const sheet = (n: number, cls: string, live: boolean) => {
+  const content = (n: number, live: boolean) => {
     const c = papers[n];
     const ws = c.roles.map((r) => WHO[r]);
     const word = live ? ws[w] : ws[ws.length - 1];
     const d = (k: number) => ({ ["--d" as string]: k });
     return (
-      <div className={`pa-sheet ${cls}`} key={`${cls}-${c.id}`} aria-hidden={!live}>
+      <div className="pa-sheet__inner">
         <div className="pa-sheet__head pa-rise" style={d(0)}>
           <span className="pa-sheet__topic">
             <Icon name={c.topic} size={13} /> {c.topic}
@@ -136,10 +136,22 @@ export function PaperArt() {
 
         {/* Paper stack */}
         <div className="pa-stack">
-          <div key={`b2-${i}`} className="pa-sheet pa-sheet--back2" aria-hidden="true" />
-          <div key={`b1-${i}`} className="pa-sheet pa-sheet--back1" aria-hidden="true" />
-          {sheet(i, "is-front", true)}
-          {leaving !== null && sheet(leaving, "is-leaving", false)}
+          {papers.map((c, k) => {
+            const slot = (k - i + papers.length) % papers.length;
+            const front = slot === 0;
+            const cycling = leaving === k;
+            return (
+              <div
+                key={c.id}
+                className={`pa-sheet pa-slot-${slot} ${cycling ? "is-cycling" : ""}`}
+                aria-hidden={!front}
+              >
+                <div key={front || cycling ? `f-${k}` : "b"} className="pa-sheet__wrap">
+                  {content(k, front)}
+                </div>
+              </div>
+            );
+          })}
         </div>
 
         {/* Hand, in front of the paper: fist, thumb, sleeve */}

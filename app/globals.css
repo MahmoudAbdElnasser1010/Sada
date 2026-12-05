@@ -3017,6 +3017,8 @@ textarea {
   container-type: inline-size;
   overflow: visible;
   background: none;
+}
+.pa-hand--front {
   -webkit-mask-image: linear-gradient(to bottom, #000 93%, transparent 100%);
   mask-image: linear-gradient(to bottom, #000 93%, transparent 100%);
 }
@@ -3050,23 +3052,53 @@ textarea {
 .pa-sheet {
   position: absolute;
   inset: 0;
-  display: flex;
-  flex-direction: column;
-  padding: 6cqw 5.6cqw 9.5cqw;
   border-radius: 1.8cqw;
   background: #fff;
   color: var(--ink);
   box-shadow: 0 1px 2px rgba(18, 20, 43, 0.06), 0 2.4cqw 5cqw -2cqw rgba(20, 60, 150, 0.3);
-  transform: rotate(-5deg);
   transform-origin: 50% 55%;
+  transition: transform 720ms 380ms cubic-bezier(0.2, 0.8, 0.2, 1), background-color 500ms 380ms;
 }
-.pa-sheet--back1 {
-  background: #f7faff;
+.pa-sheet__wrap,
+.pa-sheet__inner {
+  height: 100%;
+}
+.pa-sheet__inner {
+  display: flex;
+  flex-direction: column;
+  padding: 6cqw 5.6cqw 9.5cqw;
+  transition: opacity 300ms;
+}
+/* Stack positions: 0 is in the hand, 3 is at the very back */
+.pa-slot-0 {
+  z-index: 4;
+  transform: rotate(-5deg);
+}
+.pa-slot-1 {
+  z-index: 3;
+  background: #f8fbff;
   transform: rotate(2deg) translate(2.6cqw, -1.2cqw);
 }
-.pa-sheet--back2 {
-  background: #ecf2fe;
+.pa-slot-2 {
+  z-index: 2;
+  background: #f0f5fe;
   transform: rotate(8deg) translate(5.6cqw, -0.6cqw);
+}
+.pa-slot-3 {
+  z-index: 1;
+  background: #e8effd;
+  transform: rotate(13deg) translate(8.4cqw, 0.8cqw);
+}
+.pa-sheet:not(.pa-slot-0):not(.is-cycling) .pa-sheet__inner {
+  opacity: 0;
+}
+/* The paper in the hand pulls out, then tucks in at the back of the stack */
+.pa-sheet.is-cycling {
+  transition: none;
+  animation: pa-cycle 1100ms cubic-bezier(0.45, 0, 0.25, 1) both;
+}
+.pa-sheet.is-cycling .pa-sheet__inner {
+  animation: pa-fade-late 1100ms linear both;
 }
 .pa-sheet__head {
   display: flex;
@@ -3125,35 +3157,21 @@ textarea {
   font-size: 3cqw;
   color: var(--ink-2);
 }
-.pa-sheet.is-front {
-  animation: pa-in 720ms 140ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+.pa-slot-0 .pa-rise {
+  animation: pa-rise 520ms calc(var(--d, 0) * 70ms + 620ms) cubic-bezier(0.2, 0.8, 0.2, 1) both;
 }
-.pa-sheet.is-leaving {
-  z-index: 3;
-  pointer-events: none;
-  animation: pa-out 800ms cubic-bezier(0.55, 0, 0.6, 0.2) both;
-}
-.pa-sheet--back1 {
-  animation: pa-back1 720ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
-}
-.pa-sheet--back2 {
-  animation: pa-back2 720ms 80ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
-}
-.is-front .pa-rise {
-  animation: pa-rise 520ms calc(var(--d, 0) * 70ms + 320ms) cubic-bezier(0.2, 0.8, 0.2, 1) both;
-}
-.is-front .pa-lines span {
+.pa-slot-0 .pa-lines span {
   transform-origin: left center;
   animation: pa-draw 600ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
 }
-.is-front .pa-lines span:nth-child(1) {
-  animation-delay: 560ms;
+.pa-slot-0 .pa-lines span:nth-child(1) {
+  animation-delay: 860ms;
 }
-.is-front .pa-lines span:nth-child(2) {
-  animation-delay: 640ms;
+.pa-slot-0 .pa-lines span:nth-child(2) {
+  animation-delay: 940ms;
 }
-.is-front .pa-lines span:nth-child(3) {
-  animation-delay: 720ms;
+.pa-slot-0 .pa-lines span:nth-child(3) {
+  animation-delay: 1020ms;
 }
 .pa-word {
   position: relative;
@@ -3181,11 +3199,6 @@ textarea {
 .pa-word__out {
   animation: pa-word-out 420ms cubic-bezier(0.5, 0, 0.75, 0) both;
 }
-.pa-thumb {
-  transform-box: fill-box;
-  transform-origin: 50% 100%;
-  animation: pa-press 620ms 420ms cubic-bezier(0.3, 1.4, 0.5, 1) both;
-}
 .pa-pulse {
   position: absolute;
   z-index: 0;
@@ -3200,40 +3213,51 @@ textarea {
   pointer-events: none;
   animation: pa-pulse 1500ms cubic-bezier(0.2, 0.7, 0.3, 1) both;
 }
-@keyframes pa-in {
-  from {
-    opacity: 0.3;
-    transform: rotate(2deg) translate(2.6cqw, -1.2cqw) scale(0.96);
-  }
-  to {
-    opacity: 1;
-    transform: rotate(-5deg);
-  }
+.pa-thumb {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: pa-regrip 1100ms cubic-bezier(0.4, 0, 0.2, 1) both;
 }
-@keyframes pa-out {
+@keyframes pa-cycle {
   0% {
+    z-index: 6;
     transform: rotate(-5deg);
-    box-shadow: 0 1px 2px rgba(18, 20, 43, 0.06), 0 2.4cqw 5cqw -2cqw rgba(20, 60, 150, 0.3);
   }
-  28% {
-    opacity: 1;
-    transform: rotate(-8deg) translate(-2cqw, -5cqw) scale(1.04);
-    box-shadow: 0 1px 2px rgba(18, 20, 43, 0.06), 0 6cqw 10cqw -3cqw rgba(20, 60, 150, 0.4);
+  42% {
+    z-index: 6;
+    transform: rotate(-14deg) translate(-27cqw, 4cqw) scale(1.03);
+  }
+  43% {
+    z-index: 0;
   }
   100% {
-    opacity: 0;
-    transform: rotate(-22deg) translate(-62cqw, -12cqw) scale(1);
+    z-index: 0;
+    transform: rotate(13deg) translate(8.4cqw, 0.8cqw);
   }
 }
-@keyframes pa-back1 {
-  from {
-    transform: rotate(8deg) translate(5.6cqw, -0.6cqw);
+@keyframes pa-fade-late {
+  0%,
+  30% {
+    opacity: 1;
+  }
+  48%,
+  100% {
+    opacity: 0;
   }
 }
-@keyframes pa-back2 {
-  from {
-    opacity: 0;
-    transform: rotate(14deg) translate(9cqw, 1cqw);
+@keyframes pa-regrip {
+  0% {
+    transform: none;
+  }
+  18%,
+  62% {
+    transform: translate(-6%, -4%) rotate(-14deg);
+  }
+  85% {
+    transform: translate(0, 2%);
+  }
+  100% {
+    transform: none;
   }
 }
 @keyframes pa-rise {
@@ -3281,17 +3305,6 @@ textarea {
     filter: blur(2px);
   }
 }
-@keyframes pa-press {
-  0% {
-    transform: translate(-1.5%, -9%) rotate(-4deg);
-  }
-  60% {
-    transform: translate(0, 1.5%);
-  }
-  100% {
-    transform: none;
-  }
-}
 @keyframes pa-pulse {
   0% {
     opacity: 0.45;
@@ -3314,10 +3327,12 @@ textarea {
 .paper-art.is-still *,
 .paper-art.is-still {
   animation: none !important;
+  transition: none !important;
 }
 @media (prefers-reduced-motion: reduce) {
   .paper-art * {
     animation: none !important;
+    transition: none !important;
   }
 }
 
