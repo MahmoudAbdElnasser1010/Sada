@@ -1,8 +1,8 @@
 import Link from "next/link";
 import { AskSada } from "@/components/AskSada";
-import { ConsultationRow } from "@/components/ConsultationRow";
 import { EchoGlyph } from "@/components/Echo";
 import { Icon } from "@/components/Icons";
+import { OpenNow } from "@/components/OpenNow";
 import { OutcomeFeature } from "@/components/Outcomes";
 import { CONSULTATIONS, DEPARTMENTS, OUTCOMES, ROLES, TOPICS, daysLeft, fmt, slugify } from "@/lib/data";
 
@@ -71,28 +71,23 @@ export default function Home() {
     <>
       <AskSada />
 
-      {/* Closing this week */}
+      {/* Open consultations, with tabs */}
       <section className="section section--tight" aria-labelledby="open-title" id="open">
         <div className="wrap">
           <div className="section__head">
             <div>
               <h2 id="open-title" className="h2">
-                Closing this week
+                The decisions shaping tomorrow
               </h2>
               <p className="lede">
-                {closing.length} consultation{closing.length === 1 ? " closes" : "s close"} in the next 7 days. Respond
-                before the deadline to be counted.
+                {open.length} consultations are open, {closing.length} of them closing this week.
               </p>
             </div>
-            <Link href="/consultations/?closing=1" className="btn btn--ghost">
-              See everything closing soon
+            <Link href="/consultations/" className="btn btn--ghost">
+              Browse all consultations
             </Link>
           </div>
-          <div className="c-grid">
-            {closing.map((c) => (
-              <ConsultationRow key={c.id} c={c} />
-            ))}
-          </div>
+          <OpenNow />
           <div className="topic-row">
             <span className="topic-row__lead">Browse by topic</span>
             {TOPICS.map((t) => (

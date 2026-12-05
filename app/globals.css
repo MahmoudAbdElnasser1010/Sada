@@ -3027,36 +3027,97 @@ textarea {
 }
 
 /* The decisions shaping tomorrow: a typographic column on a single rule */
-.shaping {
-  border-left: 1px solid var(--line-2);
-  padding: 6px 0 0 40px;
+/* Hero illustration */
+.hero:not(.hero--briefing) .hero__ripple {
+  display: none;
 }
-.shaping__head {
+.hero__grid {
+  align-items: center;
+}
+.hero__art {
+  position: relative;
+}
+.hero-art {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 28px;
+  box-shadow: 0 1px 2px rgba(18, 20, 43, 0.04), 0 30px 60px -30px rgba(20, 60, 150, 0.28);
+}
+
+/* Open consultations: tabs + editorial two-column list */
+.open-now__bar {
   display: flex;
-  align-items: baseline;
+  flex-wrap: wrap;
+  align-items: center;
   justify-content: space-between;
-  gap: 16px;
+  gap: 12px 24px;
   padding-bottom: 14px;
   border-bottom: 1.5px solid var(--ink);
 }
-.shaping__title {
-  margin: 0;
-  font-size: 21px;
+.open-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.open-tab {
+  border: 1px solid transparent;
+  background: none;
+  font: inherit;
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--ink-2);
+  padding: 8px 16px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background var(--t1), color var(--t1), border-color var(--t1);
+}
+.open-tab:hover {
+  color: var(--ink);
+  background: var(--mist);
+}
+.open-tab.is-on {
+  color: var(--indigo-ink);
+  background: var(--indigo-tint);
   font-weight: 600;
-  letter-spacing: -0.025em;
 }
-.shaping__date {
-  font-size: 13px;
+.open-tab:focus-visible {
+  outline: 2px solid var(--indigo);
+  outline-offset: 2px;
+}
+.open-now__note {
+  margin: 0;
+  font-size: 14.5px;
   color: var(--ink-3);
-  white-space: nowrap;
 }
-.shaping__list {
+.open-list {
   list-style: none;
   margin: 0;
   padding: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 64px;
 }
-.shaping__list li + li {
-  border-top: 1px solid var(--line);
+.open-list li {
+  border-bottom: 1px solid var(--line);
+}
+.open-list .shaping__item {
+  padding: 26px 48px 26px 0;
+}
+.shaping__foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 16px;
+  margin-top: 4px;
+}
+.shaping__foot .shaping__status {
+  margin-top: 0;
+}
+.shaping__count {
+  font-size: 13.5px;
+  color: var(--ink-3);
 }
 .shaping__item {
   position: relative;
@@ -3155,6 +3216,11 @@ textarea {
   text-underline-offset: 3px;
 }
 
+@media (max-width: 760px) {
+  .open-list {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
 @media (max-width: 600px) {
   .hero {
     padding: 40px 0 56px;
@@ -3504,9 +3570,8 @@ textarea {
     grid-template-columns: minmax(0, 1fr);
     gap: 48px;
   }
-  .shaping {
-    border-left: 0;
-    padding-left: 0;
+  .hero__art {
+    max-width: 560px;
   }
   .cta-band__inner {
     flex-direction: column;

@@ -15,6 +15,7 @@ import {
 } from "@/lib/sada";
 import { loadBriefing, saveBriefing } from "@/lib/store";
 import { EchoGlyph } from "./Echo";
+import { HeroArt } from "./HeroArt";
 import { Icon } from "./Icons";
 import { SourcePanel } from "./SourcePanel";
 
@@ -25,8 +26,6 @@ const EXAMPLES = [
   "Show me consultations relevant to parents.",
 ];
 
-const FEATURED = ["PT-2030", "SC-2048", "FS-0311"];
-
 type Phase = "idle" | "searching" | "results";
 
 const prefersReduced = () =>
@@ -34,8 +33,6 @@ const prefersReduced = () =>
 
 export function AskSada() {
   const open = CONSULTATIONS.filter((c) => c.stage === 1);
-  // Editor's picks for the hero: one closing soon, one business, one health. All real, open consultations.
-  const featured = FEATURED.map((id) => getConsultation(id)).filter((c): c is NonNullable<typeof c> => !!c && c.stage === 1);
 
   const [q, setQ] = useState("");
   const inputRef = useRef<HTMLInputElement>(null);
@@ -220,45 +217,8 @@ export function AskSada() {
               </nav>
             </div>
 
-            <div className="shaping" aria-labelledby="shaping-title">
-              <div className="shaping__head">
-                <h2 id="shaping-title" className="shaping__title">
-                  The decisions shaping tomorrow
-                </h2>
-                <span className="shaping__date">Updated {shortDate(TODAY)}</span>
-              </div>
-              <ul className="shaping__list">
-                {featured.map((c) => {
-                  const left = daysLeft(c.closes);
-                  const soon = left <= 7;
-                  return (
-                    <li key={c.id}>
-                      <Link href={`/consultations/${c.id}/`} className="shaping__item">
-                        <span className="shaping__meta">
-                          <span className="shaping__topic">
-                            <Icon name={c.topic} size={14} /> {c.topic}
-                          </span>
-                          <span className="shaping__dept">{c.department}</span>
-                        </span>
-                        <span className="shaping__name">{c.title}</span>
-                        <span className="shaping__summary">{c.summary}</span>
-                        <span className={`shaping__status ${soon ? "is-soon" : ""}`}>
-                          <span className="shaping__dot" aria-hidden="true" />
-                          {soon
-                            ? `Closes in ${left} ${left === 1 ? "day" : "days"}`
-                            : `Open for input, closes ${shortDate(c.closes)}`}
-                        </span>
-                        <span className="shaping__go" aria-hidden="true">
-                          <Icon name="arrow" size={18} stroke={2} />
-                        </span>
-                      </Link>
-                    </li>
-                  );
-                })}
-              </ul>
-              <Link href="/consultations/" className="shaping__all">
-                See all {open.length} open consultations
-              </Link>
+            <div className="hero__art">
+              <HeroArt />
             </div>
           </div>
         )}
