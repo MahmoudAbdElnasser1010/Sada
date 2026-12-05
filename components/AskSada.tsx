@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { FormEvent, useCallback, useEffect, useRef, useState } from "react";
-import { CONSULTATIONS, TODAY, daysLeft, getConsultation, paraRef, shortDate } from "@/lib/data";
+import { TODAY, daysLeft, getConsultation, paraRef, shortDate } from "@/lib/data";
 import {
   Briefing,
   Chip,
@@ -32,7 +32,6 @@ const prefersReduced = () =>
   typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
 
 export function AskSada() {
-  const open = CONSULTATIONS.filter((c) => c.stage === 1);
 
   const [q, setQ] = useState("");
   const inputRef = useRef<HTMLInputElement>(null);
@@ -148,7 +147,6 @@ export function AskSada() {
   const active = phase !== "idle";
   const subject = briefing?.subject ?? "you";
 
-  const closingCount = open.filter((c) => daysLeft(c.closes) <= 7).length;
 
   return (
     <section ref={regionRef} className="hero-zone" id="ask" aria-label="Find consultations">
@@ -162,9 +160,6 @@ export function AskSada() {
         {!active && (
           <div className="wrap hero__grid">
             <div className="hero__copy">
-              <p className="hero__status">
-                <span className="live-dot" /> {open.length} consultations open, {closingCount} closing this week
-              </p>
               <h1 className="hero__title">Understand what&rsquo;s changing. Shape what happens next.</h1>
               <p className="hero__lede">
                 Sada is the national platform for public consultation. Ask about your situation and Sada finds the
